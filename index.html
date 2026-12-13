@@ -2,304 +2,3710 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>守護山林：南庄 1902 像素大冒險（32-bit HD-2D 本機版）</title>
-  <link rel="stylesheet" href="css/style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>守護山林：南庄 1902 街機大冒險</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Canopy earth strata) */
+      --background: #faf6ef;
+      --surface-container-low: #f0eae0;
+      --surface-container: #e8e0d2;
+      --surface-container-high: #ddd3c2;
+
+      /* Ink */
+      --on-surface: #2a302b;
+      --on-surface-variant: #4a524b;
+
+      /* Lines */
+      --outline: #737872;
+      --outline-variant: #cbc5b8;
+
+      /* Accents */
+      --primary: #366948;
+      --on-primary: #ffffff;
+      --primary-container: #d8efe0;
+      --on-primary-container: #1f4d30;
+      --secondary: #5c635c;
+      --tertiary: #8f5822;
+      --tertiary-container: #f2d4a7;
+      --on-tertiary-container: #6e3f0c;
+      --error: #b83230;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #2d6a43;
+      --warning: #a05b16;
+      --focus: #366948;
+
+      /* Fonts (Noto Sans TC prioritized for zh-Hant) */
+      --font-headline: 'Noto Sans TC', 'Literata', serif;
+      --font-body: 'Noto Sans TC', 'Nunito Sans', sans-serif;
+      --font-label: 'Geist Mono', 'Noto Sans TC', monospace;
+
+      /* Type scale */
+      --display-size: clamp(1.85rem, 1.35rem + 2.1vw, 2.75rem);
+      --headline-size: clamp(1.35rem, 1.15rem + 0.9vw, 1.85rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.625rem;
+      --rounded-lg: 1rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --shadow-soft: 0 4px 20px rgba(42, 48, 43, 0.08);
+      --shadow-soft-hover: 0 8px 28px rgba(42, 48, 43, 0.13);
+      --border-soft: 1px solid rgba(203, 197, 184, 0.75);
+      --focus-glow: 0 0 0 4px rgba(54, 105, 72, 0.22);
+
+      /* Canvas frame tokens */
+      --stage-frame-bg: #1e241f;
+      --stage-border: 3px solid #2a302b;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+    }
+
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+      box-shadow: var(--focus-glow);
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Header */
+    .hero-header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      padding-bottom: var(--space-sm);
+    }
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--tertiary);
+      letter-spacing: 0.04em;
+    }
+    .hero-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 900;
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .hero-subtitle {
+      margin: 0;
+      max-width: 65ch;
+      color: var(--on-surface-variant);
+    }
+
+    /* Canopy 5-Stage Chronology Strip */
+    .season-strip {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border: var(--border-soft);
+    }
+    .strip-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--secondary);
+    }
+    .season-cells {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .season-cell {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--surface-container-high);
+      color: var(--secondary);
+      white-space: nowrap;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+    .season-cell.is-prep {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      font-weight: 700;
+    }
+    .season-cell.is-peak {
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 700;
+    }
+
+    /* Main Game Console Card */
+    .arcade-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .arcade-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .status-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+    }
+    .badge-pill.is-accent {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.9375rem;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover { background: var(--on-primary-container); }
+    .btn-secondary {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .btn-secondary:hover { background: var(--surface-container-high); }
+    .btn-warning {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    /* Canvas Stage Container */
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      background: var(--stage-frame-bg);
+      border-radius: var(--rounded);
+      border: var(--stage-border);
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      touch-action: none;
+    }
+
+    #game-canvas:focus {
+      outline: none;
+    }
+
+    .fs-exit-btn {
+      display: none;
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      z-index: 20;
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 0.8125rem;
+      background: rgba(30, 36, 31, 0.82);
+      color: #faf6ef;
+      border: 1px solid rgba(242, 212, 167, 0.65);
+    }
+
+    /* 原生全螢幕 & Google 協作平台備援滿版模式 */
+    .canvas-shell:fullscreen,
+    .canvas-shell:-webkit-full-screen,
+    .canvas-shell.is-pseudo-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      width: 100vw;
+      height: 100vh;
+      aspect-ratio: auto;
+      border: 0;
+      border-radius: 0;
+      background: #101411;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .canvas-shell:fullscreen #game-canvas,
+    .canvas-shell:-webkit-full-screen #game-canvas,
+    .canvas-shell.is-pseudo-fullscreen #game-canvas {
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+    }
+
+    .canvas-shell:fullscreen .fs-exit-btn,
+    .canvas-shell:-webkit-full-screen .fs-exit-btn,
+    .canvas-shell.is-pseudo-fullscreen .fs-exit-btn {
+      display: inline-flex;
+    }
+
+    /* Post-Game Historical Memory Quiz Card */
+    .quiz-section {
+      display: none;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-soft);
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .quiz-section.is-visible {
+      display: flex;
+    }
+
+    .quiz-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .quiz-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 900;
+    }
+    .quiz-progress-badge {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+    }
+
+    .quiz-question-box {
+      background: var(--background);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .quiz-topic-tag {
+      display: inline-block;
+      align-self: flex-start;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+    .quiz-question-text {
+      margin: 0;
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      line-height: 1.45;
+    }
+    .quiz-options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .quiz-option-btn {
+      min-height: 52px;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 2px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-option-btn:hover:not(:disabled) {
+      background: var(--surface-container);
+      border-color: var(--primary);
+    }
+    .quiz-option-btn.is-correct {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+    }
+    .quiz-option-btn.is-wrong {
+      background: var(--error);
+      border-color: var(--error);
+      color: var(--on-error);
+    }
+    .quiz-feedback {
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      display: none;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .quiz-feedback.is-visible { display: flex; }
+
+    .quiz-result-summary {
+      background: var(--background);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      display: none;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .quiz-result-summary.is-visible { display: flex; }
+
+    /* Info Bento Grid below Game */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: var(--space-lg);
+    }
+
+    .card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .card-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    .hero-profiles {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .profile-box {
+      background: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      border: var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .profile-name {
+      font-weight: 900;
+      font-size: var(--subhead-size);
+      color: var(--primary);
+      margin: 0;
+    }
+    .profile-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      font-weight: 700;
+    }
+    .profile-desc {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+    }
+
+    .controls-table {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .control-chip {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      font-size: 0.875rem;
+    }
+    .control-chip strong {
+      display: block;
+      color: var(--on-surface);
+    }
+    .control-chip span {
+      color: var(--on-surface-variant);
+    }
+
+    .item-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .item-row {
+      background: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      border: var(--border-soft);
+      font-size: 0.9375rem;
+    }
+    .item-row strong {
+      color: var(--tertiary);
+    }
+
+    .source-footer {
+      border-top: var(--border-soft);
+      padding-top: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    @media (max-width: 820px) {
+      .info-grid { grid-template-columns: 1fr; }
+      .hero-profiles { grid-template-columns: 1fr; }
+      .quiz-options-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-sm); gap: var(--space-md); }
+      .arcade-card { padding: var(--space-sm); }
+      .controls-table { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
 </head>
 <body>
-  <div id="game-viewport">
-    <!-- Loading Screen -->
-    <div id="screen-loading">
-      <div class="loading-title">守護山林：南庄 1902 像素大冒險</div>
-      <div class="loading-bar"><div id="loading-fill"></div></div>
-      <div id="loading-text">正在初始化 32-bit HD-2D 原畫資產...</div>
-    </div>
+  <div class="page-grid">
+    <!-- 頂部標題區 -->
+    <header class="hero-header">
+      <div class="kicker">1902 臺灣原住民族重大歷史事件 ・ 街機動作大冒險</div>
+      <h1 class="hero-title">守護山林：南庄 1902 街機大冒險</h1>
+      <p class="hero-subtitle">化身泰雅北勢群小獵人「瓦旦」與賽夏少女「絲娃」，依序闖過五道歷史關卡，揭開 1902 年南庄山林保衛戰的真實故事，通關後挑戰「記憶大考驗」！</p>
+    </header>
 
-    <!-- Title Screen -->
-    <div id="screen-title" class="hidden">
-      <img id="title-bg-img" alt="守護山林：南庄 1902 像素大冒險">
-      <canvas id="title-fx-canvas" width="1280" height="720"></canvas>
-      <div class="title-woven-top"></div>
-      <div class="title-woven-bottom"></div>
-      <div class="title-menu-stack">
-        <button id="btn-new-game" class="title-btn primary">開始遊戲</button>
-        <button id="btn-continue" class="title-btn">繼續冒險</button>
-        <button id="btn-title-codex" class="title-btn">文化圖鑑</button>
-        <button id="btn-title-settings" class="title-btn">遊戲設定</button>
+    <!-- 歷史五關進度條 -->
+    <section class="season-strip" aria-label="歷史五關進度條">
+      <div class="strip-label">1902 南庄事件闖關進度（依序推進）</div>
+      <div class="season-cells" id="stage-progress-cells">
+        <span class="season-cell is-peak" data-stage="0">1. 八卦力社樟樹林</span>
+        <span class="season-cell" data-stage="1">2. 田尾與辛抱坂</span>
+        <span class="season-cell" data-stage="2">3. 南庄街區與石壁下</span>
+        <span class="season-cell" data-stage="3">4. 石壁下撤退掩護</span>
+        <span class="season-cell" data-stage="4">5. 歸順式場突圍</span>
+        <span class="season-cell" data-stage="5">記憶大考驗</span>
       </div>
-    </div>
+    </section>
 
-    <!-- Real-Time 1280x720 HD-2D Game Canvas -->
-    <canvas id="game-canvas" width="1280" height="720"></canvas>
-
-    <!-- In-Game HUD Overlay -->
-    <div id="hud-layer" class="hidden">
-      <!-- Top-Left: Watan & Siwa Portraits + HP + Status -->
-      <div class="hud-top-left">
-        <div class="hero-cards-row">
-          <div id="card-watan" class="hero-card active-hero" title="點擊或按 Tab 切換瓦旦">
-            <div class="hero-portrait-box">
-              <img id="portrait-watan" alt="瓦旦">
-              <span class="hero-main-tag">主控</span>
-            </div>
-            <div class="hero-bars">
-              <div class="hero-name-row">
-                <span>瓦旦</span>
-                <span id="hp-text-watan" class="hp-num">120/120</span>
-              </div>
-              <div class="hp-bar-track"><div id="hp-fill-watan" class="hp-bar-fill"></div></div>
-            </div>
-          </div>
-
-          <div id="card-siwa" class="hero-card" title="點擊或按 Tab 切換絲娃">
-            <div class="hero-portrait-box">
-              <img id="portrait-siwa" alt="絲娃">
-              <span class="hero-main-tag">主控</span>
-            </div>
-            <div class="hero-bars">
-              <div class="hero-name-row">
-                <span>絲娃</span>
-                <span id="hp-text-siwa" class="hp-num">100/100</span>
-              </div>
-              <div class="hp-bar-track"><div id="hp-fill-siwa" class="hp-bar-fill"></div></div>
-            </div>
-          </div>
+    <!-- 主遊戲卡片 -->
+    <main class="arcade-card">
+      <div class="arcade-toolbar">
+        <div class="status-pills">
+          <span class="badge-pill is-accent" id="hud-stage-badge">第 1 關：八卦力社樟樹林</span>
+          <span class="badge-pill" id="hud-hero-badge">目前角色：瓦旦（泰雅北勢群）</span>
+          <span class="badge-pill" id="hud-best-badge">最高紀錄：0 分</span>
         </div>
-
-        <div class="status-badges-row">
-          <span id="badge-iron-oath" class="status-badge badge-gold">⚡ 避鐵之誓 +25%</span>
-          <span id="badge-shield" class="status-badge badge-shield hidden">🌿 芒草護盾</span>
+        <div class="toolbar-actions">
+          <button type="button" class="btn btn-secondary" id="btn-switch-hero" onclick="toggleHeroFromToolbar()">切換角色 (Q)</button>
+          <button type="button" class="btn btn-secondary" id="btn-sound-toggle" onclick="toggleSound()">音效：開啟</button>
+          <button type="button" class="btn btn-secondary" id="btn-pause-toggle" onclick="togglePause()">暫停</button>
+          <button type="button" class="btn btn-secondary" id="btn-fullscreen-toggle" onclick="toggleFullscreen()">全螢幕</button>
+          <button type="button" class="btn btn-warning" id="btn-restart-stage" onclick="handleRestartButton(this)">重玩本關</button>
         </div>
       </div>
 
-      <!-- Top-Center: Stage Banner & Objective -->
-      <div class="hud-top-center">
-        <div id="stage-banner">
-          <span id="stage-title-text">第一關：八卦力社樟樹林</span>
+      <div class="canvas-shell" id="canvas-shell">
+        <canvas id="game-canvas" width="800" height="450" tabindex="0" aria-label="守護山林：南庄 1902 街機大冒險遊戲畫面"></canvas>
+        <button type="button" class="btn btn-secondary fs-exit-btn" id="btn-fs-exit" onclick="toggleFullscreen()">退出全螢幕</button>
+      </div>
+    </main>
+
+    <!-- 通關後互動測驗：南庄 1902 記憶大考驗 -->
+    <section class="quiz-section" id="quiz-section" aria-live="polite">
+      <div class="quiz-header">
+        <div>
+          <div class="kicker">全關卡通過 ・ 歷史記憶認證</div>
+          <h2 class="quiz-title">南庄 1902 記憶大考驗</h2>
         </div>
-        <div id="objective-pill">探索八卦力社樟樹林</div>
+        <div class="quiz-progress-badge" id="quiz-progress-badge">第 1 / 6 題</div>
       </div>
 
-      <!-- Top-Right: Hunter Sense + Energy + Quick Buttons -->
-      <div class="hud-top-right">
-        <div class="sense-energy-row">
-          <button id="btn-hunter-sense" title="獵人直覺 [E]：6秒感應隱藏線索">
-            👁
-            <span id="sense-cd-text">E</span>
-          </button>
-          <div class="energy-col">
-            <div class="energy-label-row">
-              <span>元素能量</span>
-              <span id="energy-text">35%</span>
-            </div>
-            <div id="energy-bar-wrap"><div id="energy-fill"></div></div>
-          </div>
-        </div>
-
-        <div class="quick-bar">
-          <button id="btn-bag" class="quick-btn">🎒 背包 [B]</button>
-          <button id="btn-hud-codex" class="quick-btn">📖 圖鑑</button>
-          <button id="btn-pause" class="quick-btn">⚙ 設定</button>
-        </div>
-
-        <div class="support-bar">
-          <button id="btn-garalei-skill" class="support-mini-btn" title="娃恩神技：嘎拉雷甘霖（全隊回血35%+能量30%）">
-            <img src="assets/vfx/icon_garalei_rain.png" alt="嘎拉雷甘霖">
-            <span>嘎拉雷甘霖</span>
-            <span id="garalei-cd" class="mini-key">Q</span>
-          </button>
-          <button id="btn-tailu-horn" class="support-mini-btn hidden" title="太祿援軍：聯社號角牽制全場敵兵">
-            <span>📯 聯社號角</span>
-            <span id="tailu-cd" class="mini-key">R</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Bottom-Left: Transparent Frosted Virtual Joystick -->
-      <div id="joystick-zone">
-        <span class="joy-arrow up">▲</span>
-        <span class="joy-arrow down">▼</span>
-        <span class="joy-arrow left">◀</span>
-        <span class="joy-arrow right">▶</span>
-        <div id="joystick-knob"></div>
-      </div>
-
-      <!-- Bottom-Right: 4 Dynamic Pixel Touch Skill Buttons -->
-      <div class="hud-bottom-right">
-        <button id="skill-btn-0" class="skill-btn">
-          <span class="skill-key">J</span>
-          <img class="skill-icon" src="assets/vfx/icon_forest.png" alt="招式一">
-          <span class="skill-label">召喚山林</span>
-          <div class="skill-cd hidden"></div>
-        </button>
-        <button id="skill-btn-1" class="skill-btn">
-          <span class="skill-key">K</span>
-          <img class="skill-icon" src="assets/vfx/icon_bird.png" alt="招式二">
-          <span class="skill-label">靈鳥助攻</span>
-          <div class="skill-cd hidden"></div>
-        </button>
-        <button id="skill-btn-2" class="skill-btn">
-          <span class="skill-key">L</span>
-          <img class="skill-icon" src="assets/vfx/icon_garalei_rain.png" alt="互動">
-          <span class="skill-label">互動</span>
-          <div class="skill-cd hidden"></div>
-        </button>
-        <button id="skill-btn-3" class="skill-btn">
-          <span class="skill-key">Space</span>
-          <img class="skill-icon" src="assets/vfx/icon_slash.png" alt="攻擊">
-          <span class="skill-label">攻擊</span>
-          <div class="skill-cd hidden"></div>
-        </button>
-      </div>
-    </div>
-
-    <!-- Toast Banner -->
-    <div id="toast-banner" class="hidden"></div>
-
-    <!-- Cutscene Dialogue Overlay -->
-    <div id="dialogue-overlay" class="hidden">
-      <div id="boss-cutscene-backdrop" class="hidden"></div>
-      <button id="btn-dialogue-skip">略過 ▶</button>
-      <div id="dialogue-box">
-        <div class="dialogue-woven-top"></div>
-        <div class="dialogue-woven-bottom"></div>
-        <img id="dialogue-portrait" alt="角色立繪">
-        <div class="dialogue-nameplate">
-          <span id="dialogue-speaker">瓦旦</span>
-          <span id="dialogue-role">泰雅北勢群小獵人</span>
-        </div>
-        <div id="dialogue-text">這片山林與樟樹是祖靈賜予的家園——我們絕不會退讓！</div>
-        <div class="dialogue-next-arrow">▼</div>
-      </div>
-    </div>
-
-    <!-- Inventory Modal -->
-    <div id="modal-inventory" class="modal-backdrop hidden">
-      <div class="modal-panel">
-        <div class="modal-header">
-          <h2>🎒 隨身背包與裝備系統</h2>
-          <button id="btn-close-inv" class="rpg-btn small">關閉 [B]</button>
-        </div>
-        <div class="modal-tabs">
-          <button class="tab-btn inv-tab active" data-tab="key">關鍵文物</button>
-          <button class="tab-btn inv-tab" data-tab="consumable">消耗品</button>
-          <button class="tab-btn inv-tab" data-tab="equipment">武器防具飾品</button>
-        </div>
-        <div class="modal-body">
-          <div id="inv-grid"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Cultural Codex Modal -->
-    <div id="modal-codex" class="modal-backdrop hidden">
-      <div class="modal-panel">
-        <div class="modal-header">
-          <h2>📖 1902 南庄事件・文化圖鑑</h2>
-          <button id="btn-close-codex" class="rpg-btn small">關閉</button>
-        </div>
-        <div class="modal-tabs">
-          <button class="tab-btn codex-tab active" data-tab="characters">角色檔案（8 位）</button>
-          <button class="tab-btn codex-tab" data-tab="lore">文物、禁忌與歷史背景</button>
-        </div>
-        <div id="codex-body" class="modal-body"></div>
-      </div>
-    </div>
-
-    <!-- Settings & Pause Modal -->
-    <div id="modal-settings" class="modal-backdrop hidden">
-      <div class="modal-panel narrow">
-        <div class="modal-header">
-          <h2>⚙ 遊戲設定與操作說明</h2>
-          <button id="btn-close-settings" class="rpg-btn small">返回</button>
-        </div>
-        <div class="modal-body">
-          <div class="setting-row">
-            <label for="vol-bgm">背景音樂音量（BGM）</label>
-            <div>
-              <input id="vol-bgm" type="range" min="0" max="100" value="35">
-              <span id="vol-bgm-val">35%</span>
-            </div>
-          </div>
-          <div class="setting-row">
-            <label for="vol-sfx">戰鬥與像素音效（SFX）</label>
-            <div>
-              <input id="vol-sfx" type="range" min="0" max="100" value="65">
-              <span id="vol-sfx-val">65%</span>
-            </div>
-          </div>
-          <div class="setting-row">
-            <label for="chk-mute">全部靜音</label>
-            <input id="chk-mute" type="checkbox">
-          </div>
-
-          <div class="keybinds-box">
-            <strong>【鍵盤／平板雙模式操作】</strong><br>
-            • <strong>移動</strong>：WASD ／ 方向鍵 ／ 左下角透明懸浮球虛擬搖桿<br>
-            • <strong>技能與互動</strong>：J / K / L / Space（或直接點擊右下角 4 顆像素鍵）<br>
-            • <strong>切換主角</strong>：Tab 或點擊左上角瓦旦／絲娃頭像<br>
-            • <strong>獵人直覺</strong>：E ｜ <strong>背包</strong>：B ｜ <strong>嘎拉雷甘霖</strong>：Q ｜ <strong>聯社號角</strong>：R
-          </div>
-
-          <div class="stage-jump-row">
-            <span style="width:100%;font-size:12px;color:#c9b48a;">教學展示快速跳關：</span>
-            <button class="rpg-btn small btn-jump-stage" data-stage="1">第一關：八卦力社</button>
-            <button class="rpg-btn small btn-jump-stage" data-stage="2">第二關：辛抱坂隘勇線</button>
-            <button class="rpg-btn small btn-jump-stage" data-stage="3">第三關：南庄圍攻戰</button>
-          </div>
-
-          <div id="settings-ingame-actions" class="modal-footer-btns hidden">
-            <button id="btn-save-now" class="rpg-btn">💾 立即存檔</button>
-            <button id="btn-back-title" class="rpg-btn">🏠 返回標題畫面</button>
+      <div class="quiz-question-box" id="quiz-question-box">
+        <span class="quiz-topic-tag" id="quiz-topic-tag">歷史主題</span>
+        <p class="quiz-question-text" id="quiz-question-text">題目載入中…</p>
+        <div class="quiz-options-grid" id="quiz-options-grid"></div>
+        <div class="quiz-feedback" id="quiz-feedback">
+          <strong id="quiz-feedback-title"></strong>
+          <span id="quiz-feedback-desc"></span>
+          <div>
+            <button type="button" class="btn btn-primary" id="quiz-next-btn" onclick="nextQuizQuestion()">下一題</button>
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- Victory Modal -->
-    <div id="modal-victory" class="modal-backdrop hidden">
-      <div class="modal-panel narrow">
-        <div class="modal-header">
-          <h2>🏆 通關結算：守護山林的記憶</h2>
-        </div>
-        <div class="modal-body">
-          <div id="victory-stats"></div>
-          <div class="victory-epilogue">
-            <strong>【歷史結語｜1902 南庄事件】</strong><br>
-            1902 年 7 月，賽夏族南獅里興社大頭目日阿拐聯合泰雅族鹿場社（太祿）及在地客庄勇士，因山工銀積欠、樟腦開採越界與官府壓迫而起義圍攻南庄支廳。這場跨族群行動雖在日軍優勢砲火鎮壓下結束，卻深刻展現了臺灣山林住民守護土地、盟約信義與文化尊嚴的精神。
-          </div>
-          <div class="modal-footer-btns">
-            <button id="btn-victory-replay" class="rpg-btn">🔄 重新挑戰</button>
-            <button id="btn-victory-title" class="rpg-btn">🏠 返回標題畫面</button>
-          </div>
+      <div class="quiz-result-summary" id="quiz-result-summary">
+        <h3 class="card-title" id="quiz-final-heading">測驗完成！</h3>
+        <p id="quiz-final-desc"></p>
+        <div class="toolbar-actions">
+          <button type="button" class="btn btn-primary" onclick="startMemoryQuiz(true)">再測一次（隨機換新題目）</button>
+          <button type="button" class="btn btn-secondary" onclick="restartFullAdventure()">從第 1 關重新冒險</button>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Game Over Modal -->
-    <div id="modal-gameover" class="modal-backdrop hidden">
-      <div class="modal-panel narrow">
-        <div class="modal-header">
-          <h2>⚠ 戰線受阻：重新整隊</h2>
-        </div>
-        <div class="modal-body">
-          <p style="font-size:14px;line-height:1.7;">瓦旦與絲娃暫時力竭退回林間。別忘了善用「疾風跑步」閃避山砲紅圈、使用背包中的「賽夏米糕與糯米酒」與「芒草結」，並留意雷女娃恩的「避鐵之誓」！</p>
-          <div class="modal-footer-btns">
-            <button id="btn-gameover-retry" class="rpg-btn">⚔ 重新挑戰本關</button>
-            <button id="btn-gameover-title" class="rpg-btn">🏠 返回標題畫面</button>
+    <!-- 下方資訊區：雙主角介紹、操作說明、山林道具 -->
+    <section class="info-grid">
+      <article class="card">
+        <h2 class="card-title">雙主角介紹與操作方法</h2>
+        <div class="hero-profiles">
+          <div class="profile-box">
+            <span class="profile-tag">近戰開路・泰雅北勢群小獵人</span>
+            <h3 class="profile-name">瓦旦（Watan）</h3>
+            <p class="profile-desc">配戴紅白黑平直頭帶、貼身斜披肩、打赤腳，手持鐵製彎刀。擅長劈開界碑、砍斷田尾電線桿與擊退追兵。</p>
+          </div>
+          <div class="profile-box">
+            <span class="profile-tag">靈巧守護・賽夏族少女</span>
+            <h3 class="profile-name">絲娃（Siwa）</h3>
+            <p class="profile-desc">身著紅白一片裙、背負式臀鈴、打赤腳且空手無鐵器！嚴守避鐵禁忌，跳躍輕巧，能量滿格可召喚「雷女娃恩」助陣。</p>
           </div>
         </div>
-      </div>
-    </div>
+
+        <div class="controls-table">
+          <div class="control-chip">
+            <strong>鍵盤移動與二段跳</strong>
+            <span>A / D 或 ← / → 移動；W / ↑ / 空白鍵 跳躍（空中可再跳一次）</span>
+          </div>
+          <div class="control-chip">
+            <strong>鍵盤攻擊・切換・合體技</strong>
+            <span>J / Z 攻擊或拔除界碑；Q / C 切換主角；E 鍵發動合體技／召喚雷女娃恩</span>
+          </div>
+          <div class="control-chip">
+            <strong>平板／手機觸控：左半邊移動</strong>
+            <span>在畫面左半邊按住或左右滑動，就能控制主角前進或後退</span>
+          </div>
+          <div class="control-chip">
+            <strong>平板／手機觸控：右半邊跳與打</strong>
+            <span>點右上角跳躍（連點二段跳）、點右下角攻擊、雙指點擊切換主角或上滑放絕招</span>
+          </div>
+        </div>
+      </article>
+
+      <aside class="card">
+        <h2 class="card-title">山林強化道具與機關</h2>
+        <ul class="item-list">
+          <li class="item-row"><strong>長大菇／靈芝：</strong>恢復 1 點元氣值並強化體魄，攻擊威力與範圍提升！</li>
+          <li class="item-row"><strong>無敵星：</strong>獲得山靈護體，短時間內閃耀無敵，撞擊敵人直接擊退！</li>
+          <li class="item-row"><strong>火種花：</strong>獲得神聖火種之力，可朝前方遠距離發射火球！</li>
+          <li class="item-row"><strong>獵人飯糰：</strong>立刻恢復 2 點元氣值（第 5 關也能幫日阿拐補血）。</li>
+          <li class="item-row"><strong>埋石盟約彈丸：</strong>投擲強力的泰雅賽夏埋石信物，重擊敵人與守備隊長！</li>
+          <li class="item-row"><strong>紅白大祭高旗（禁忌）：</strong>賽夏族神聖祭儀旗幟，直接碰觸會因觸犯禁忌扣元氣值喔！</li>
+        </ul>
+      </aside>
+    </section>
+
+    <!-- 頁尾史料來源 -->
+    <footer class="source-footer">
+      <span>歷史資料來源：林修澈《南庄事件：根據臺灣總督府檔案的理解》（原住民族委員會、國史館臺灣文獻館「原住民族重大歷史事件叢書」）。</span>
+      <span>純本地 Canvas 2D 像素運算與 Web Audio 8-bit 合成音效</span>
+    </footer>
   </div>
 
-  <!-- Modular Game Scripts (Order matters, works cleanly on Live Server / python -m http.server) -->
-  <script src="js/data.js"></script>
-  <script src="js/audio.js"></script>
-  <script src="js/assets.js"></script>
-  <script src="js/renderer.js"></script>
-  <script src="js/engine.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/main.js"></script>
+  <script>
+  (function() {
+    'use strict';
+
+    // =========================================================================
+    // 1. PERSISTENCE (localStorage with safe fallback) & APP STATE
+    // =========================================================================
+    var STORAGE_KEY = 'nanzhuang_1902_arcade_save_v1';
+    var savedAppState = {
+      bestScore: 0,
+      quizBest: 0,
+      clears: 0,
+      askedQuizIds: []
+    };
+
+    function initShimState() {
+      try {
+        var raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          var st = JSON.parse(raw);
+          if (st && typeof st === 'object') {
+            if (typeof st.bestScore === 'number') savedAppState.bestScore = st.bestScore;
+            if (typeof st.quizBest === 'number') savedAppState.quizBest = st.quizBest;
+            if (typeof st.clears === 'number') savedAppState.clears = st.clears;
+            if (Array.isArray(st.askedQuizIds)) savedAppState.askedQuizIds = st.askedQuizIds;
+          }
+        }
+        updateBestBadge();
+      } catch (e) {
+        // Google 協作平台若限制跨網域儲存空間則自動略過，不影響遊戲執行
+      }
+    }
+
+    function persistAppState() {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(savedAppState));
+      } catch (e) {
+        // 略過儲存限制
+      }
+    }
+
+    function updateBestBadge() {
+      var badge = document.getElementById('hud-best-badge');
+      if (badge) {
+        badge.textContent = '最高紀錄：' + savedAppState.bestScore + ' 分';
+      }
+    }
+
+    // =========================================================================
+    // 2. WEB AUDIO 8-BIT CHIPTUNE SYNTHESIZER
+    // =========================================================================
+    var SoundFX = {
+      ctx: null,
+      muted: false,
+      bgmTimer: null,
+      bgmStep: 0,
+      ensureCtx: function() {
+        if (this.muted) return null;
+        if (!this.ctx) {
+          var AudioCtor = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtor) {
+            this.ctx = new AudioCtor();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(function() {});
+        }
+        return this.ctx;
+      },
+      tone: function(freq, duration, type, volume, delay, slideTo) {
+        var ctx = this.ensureCtx();
+        if (!ctx || this.muted) return;
+        var now = ctx.currentTime + (delay || 0);
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = type || 'square';
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + duration);
+        }
+        gain.gain.setValueAtTime(volume || 0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      },
+      noise: function(duration, volume, delay) {
+        var ctx = this.ensureCtx();
+        if (!ctx || this.muted) return;
+        var now = ctx.currentTime + (delay || 0);
+        var bufSize = Math.floor(ctx.sampleRate * duration);
+        var buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+        var data = buf.getChannelData(0);
+        for (var i = 0; i < bufSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        var src = ctx.createBufferSource();
+        src.buffer = buf;
+        var gain = ctx.createGain();
+        gain.gain.setValueAtTime(volume || 0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        src.connect(gain);
+        gain.connect(ctx.destination);
+        src.start(now);
+      },
+      playJump: function(isDouble) {
+        if (isDouble) {
+          this.tone(420, 0.14, 'square', 0.07, 0, 780);
+        } else {
+          this.tone(280, 0.13, 'square', 0.07, 0, 560);
+        }
+      },
+      playSlash: function() {
+        this.noise(0.09, 0.07, 0);
+        this.tone(520, 0.08, 'sawtooth', 0.05, 0, 180);
+      },
+      playBell: function() {
+        this.tone(1046, 0.08, 'triangle', 0.09, 0);
+        this.tone(1318, 0.12, 'triangle', 0.08, 0.04);
+        this.tone(1568, 0.14, 'triangle', 0.06, 0.08);
+      },
+      playThrow: function() {
+        this.tone(660, 0.1, 'square', 0.06, 0, 260);
+      },
+      playHit: function() {
+        this.noise(0.08, 0.09, 0);
+        this.tone(180, 0.1, 'square', 0.08, 0, 90);
+      },
+      playHurt: function() {
+        this.tone(240, 0.12, 'sawtooth', 0.09, 0, 110);
+        this.tone(160, 0.16, 'sawtooth', 0.08, 0.08, 70);
+      },
+      playPowerup: function() {
+        var notes = [523, 659, 784, 1046];
+        for (var i = 0; i < notes.length; i++) {
+          this.tone(notes[i], 0.09, 'square', 0.07, i * 0.065);
+        }
+      },
+      playBonus: function() {
+        this.tone(987, 0.07, 'square', 0.06, 0);
+        this.tone(1318, 0.14, 'square', 0.06, 0.065);
+      },
+      playSwitch: function() {
+        this.tone(440, 0.06, 'triangle', 0.08, 0);
+        this.tone(660, 0.08, 'triangle', 0.08, 0.05);
+      },
+      playThunder: function() {
+        this.noise(0.35, 0.12, 0);
+        this.tone(140, 0.3, 'sawtooth', 0.1, 0, 45);
+        this.tone(880, 0.08, 'square', 0.08, 0.05, 440);
+        this.tone(1174, 0.12, 'triangle', 0.09, 0.12);
+      },
+      playFlagpole: function() {
+        this.tone(659, 0.25, 'square', 0.07, 0, 260);
+        var fanfare = [523, 659, 784, 1046, 784, 1046];
+        var durs = [0.1, 0.1, 0.1, 0.22, 0.1, 0.35];
+        var t = 0.28;
+        for (var i = 0; i < fanfare.length; i++) {
+          this.tone(fanfare[i], durs[i], 'square', 0.07, t);
+          t += durs[i] + 0.02;
+        }
+      },
+      playFinalVictory: function() {
+        var melody = [
+          [523, 0.12], [659, 0.12], [784, 0.12], [1046, 0.22],
+          [880, 0.12], [1046, 0.12], [1174, 0.25], [1046, 0.14],
+          [784, 0.14], [880, 0.14], [987, 0.14], [1046, 0.45],
+          [1318, 0.18], [1568, 0.48]
+        ];
+        var t = 0.1;
+        for (var i = 0; i < melody.length; i++) {
+          this.tone(melody[i][0], melody[i][1], 'square', 0.07, t);
+          this.tone(melody[i][0] * 0.5, melody[i][1], 'triangle', 0.06, t);
+          t += melody[i][1] + 0.02;
+        }
+      },
+      startBGM: function() {
+        var self = this;
+        if (this.bgmTimer) return;
+        var scales = [
+          [261, 293, 329, 392, 440, 392, 329, 293],
+          [293, 349, 392, 440, 523, 440, 392, 349],
+          [220, 261, 329, 349, 392, 349, 329, 261],
+          [196, 246, 293, 349, 392, 349, 293, 246],
+          [329, 392, 440, 493, 587, 493, 440, 392]
+        ];
+        this.bgmTimer = setInterval(function() {
+          if (self.muted || gameState.mode !== 'playing') return;
+          var seq = scales[gameState.stageIndex] || scales[0];
+          var freq = seq[self.bgmStep % seq.length];
+          if (gameState.player && gameState.player.starTimer > 0) {
+            freq = freq * 1.5;
+          }
+          self.tone(freq, 0.09, 'triangle', 0.028, 0);
+          if (self.bgmStep % 2 === 0) {
+            self.tone(freq * 0.5, 0.1, 'square', 0.016, 0);
+          }
+          self.bgmStep++;
+        }, 210);
+      }
+    };
+
+    // =========================================================================
+    // 3. HISTORICAL DATA: 5 SEQUENTIAL STAGES + SKITS + ENCYCLOPEDIA
+    // =========================================================================
+    var STAGES = [
+      {
+        id: 1,
+        name: '第 1 關：八卦力社樟樹林',
+        shortName: '1. 八卦力社樟樹林',
+        subtitle: '山工銀欠租、界碑爭議與揭穿假情報',
+        skyTop: '#82c7d9',
+        skyBottom: '#d9f0db',
+        hillFar: '#5b8e6d',
+        hillNear: '#3b6948',
+        groundTop: '#4a8542',
+        groundDirt: '#6e4c30',
+        length: 3400,
+        autoScroll: false,
+        hasBoss: false,
+        hasEscort: false,
+        tallFlag: false,
+        skit: [
+          { speaker: '日阿拐頭目', role: '賽夏族南獅里興社', text: '製腦業者一直拖欠我們的「山工銀」租金，官府又在傳統土地上亂釘界碑！' },
+          { speaker: '絲娃', role: '賽夏少女', text: '林阿水帶回來的消息怪怪的，我們得小心林間神聖的紅白大祭高旗禁忌，快去查明真相！' },
+          { speaker: '瓦旦', role: '泰雅北勢群小獵人', text: '放心，我會用彎刀拔除不公平的界碑，和妳一起守護八卦力的樟樹林！' }
+        ],
+        historyFact: '1902 年因樟腦業者積欠「山工銀」租金、官府僅承認「民木」卻無視原住民土地主權並釘立界碑，加上林阿水收賄兩邊傳遞假情報挑撥，點燃了南庄事件的導火線。'
+      },
+      {
+        id: 2,
+        name: '第 2 關：田尾與辛抱坂隘勇線',
+        shortName: '2. 田尾與辛抱坂',
+        subtitle: '聯手鹿場社太祿頭目・7 月 8 日切斷電線',
+        skyTop: '#6a9ec4',
+        skyBottom: '#cfe3dc',
+        hillFar: '#4c7469',
+        hillNear: '#325245',
+        groundTop: '#537d41',
+        groundDirt: '#5c422c',
+        length: 3600,
+        autoScroll: false,
+        hasBoss: false,
+        hasEscort: false,
+        tallFlag: false,
+        skit: [
+          { speaker: '太祿頭目', role: '泰雅族鹿場社', text: '日阿拐兄弟，我們泰雅族鹿場社也站在你這邊！今天 7 月 8 日，一起出擊！' },
+          { speaker: '瓦旦', role: '泰雅北勢群小獵人', text: '只要把田尾的電線桿通通切斷，日軍就沒辦法立刻呼叫增援了！' },
+          { speaker: '絲娃', role: '賽夏少女', text: '前面隘勇線守衛森嚴，打破路邊的「松脂桶」製造煙霧掩護，就能順利衝上辛抱坂！' }
+        ],
+        historyFact: '1902 年 7 月 8 日，日阿拐與泰雅族鹿場社頭目太祿聯手，從番婆石出擊田尾切斷電線阻止增援，並占領辛抱坂與多處隘勇監督所。'
+      },
+      {
+        id: 3,
+        name: '第 3 關：南庄街區與石壁下攻防',
+        shortName: '3. 南庄街區與石壁下',
+        subtitle: '前半包圍南庄街區・後半面臨反攻轉進石壁下與紅毛館',
+        skyTop: '#728ea8',
+        skyBottom: '#e6d2b5',
+        hillFar: '#5f6675',
+        hillNear: '#454b57',
+        groundTop: '#6e6a61',
+        groundDirt: '#4f4339',
+        length: 4000,
+        autoScroll: false,
+        hasBoss: false,
+        hasEscort: false,
+        tallFlag: false,
+        skit: [
+          { speaker: '瓦旦', role: '泰雅北勢群小獵人', text: '三百多名族人已經包圍南庄街區了！大家齊心打破外圍防線！' },
+          { speaker: '絲娃', role: '賽夏少女', text: '小心！總督府派了大隊步兵跟砲兵從新竹夜行軍趕來反攻，番婆石方向有砲火！' },
+          { speaker: '日阿拐頭目', role: '賽夏族南獅里興社', text: '火力太強了，後半段大家邊打邊往「石壁下」與「紅毛館」山區轉進！' }
+        ],
+        historyFact: '7 月初部落聯軍一度包圍南庄街區與支廳，隨後總督府急派混成旅團步砲兵強勢反攻，聯軍遂轉進地形險峻的石壁下與紅毛館繼續防禦。'
+      },
+      {
+        id: 4,
+        name: '第 4 關：石壁下撤退掩護戰',
+        shortName: '4. 石壁下撤退掩護',
+        subtitle: '擊退南庄守備隊長・合體技與雷女娃恩護民撤山',
+        skyTop: '#3e3a59',
+        skyBottom: '#c46d5e',
+        hillFar: '#4d3c4e',
+        hillNear: '#2e2633',
+        groundTop: '#58634d',
+        groundDirt: '#3d3028',
+        length: 2100,
+        autoScroll: false,
+        hasBoss: true,
+        hasEscort: false,
+        tallFlag: false,
+        skit: [
+          { speaker: '絲娃', role: '賽夏少女', text: '族人與長輩們正在撤入深山準備和談，我們一定要守住石壁下山口！' },
+          { speaker: '瓦旦', role: '泰雅北勢群小獵人', text: '南庄守備隊長親自帶兵衝上來了！等能量集滿就按 E（或上滑／雙指點擊）一起放合體技！' },
+          { speaker: '絲娃', role: '賽夏少女', text: '我空手不帶任何鐵器，嚴守避鐵禁忌，一定能召喚「雷女娃恩」降下神雷擊退敵軍！' }
+        ],
+        historyFact: '在日軍優勢兵力追擊下，勇士們於石壁下死守隘口阻擊守備隊，成功掩護部落婦孺與族人撤入深山，為後續局勢保留了珍貴生機。'
+      },
+      {
+        id: 5,
+        name: '第 5 關：歸順式場突圍戰',
+        shortName: '5. 歸順式場突圍',
+        subtitle: '畫面自動推進・限時護送負傷的日阿拐逃往向天湖與鹿場',
+        skyTop: '#293b52',
+        skyBottom: '#e0a36e',
+        hillFar: '#394f47',
+        hillNear: '#253831',
+        groundTop: '#4a7043',
+        groundDirt: '#4a3728',
+        length: 3600,
+        autoScroll: true,
+        hasBoss: false,
+        hasEscort: true,
+        tallFlag: true,
+        skit: [
+          { speaker: '日阿拐頭目', role: '負傷突圍中', text: '12 月的番婆石「歸順典禮」竟是埋伏！我受了傷，必須沿著伯公廟山徑撤退！' },
+          { speaker: '瓦旦', role: '泰雅北勢群小獵人', text: '頭目抓緊我們！畫面會不斷往前推進，我們會在前面開路擋住所有追兵！' },
+          { speaker: '絲娃', role: '賽夏少女', text: '大家快跑，限時衝出重圍，只要抵達向天湖與鹿場的高大旗幟就安全了！' }
+        ],
+        historyFact: '1902 年 12 月日方在番婆石舉行「歸順典禮」實為誘殺伏擊；負傷的日阿拐在族人護衛下沿伯公廟山徑突圍，逃往向天湖與鹿場深山，寫下捍衛生存空間的悲壯篇章。'
+      }
+    ];
+
+    // =========================================================================
+    // 4. VERIFIED 18-QUESTION HISTORICAL MEMORY QUIZ BANK
+    // =========================================================================
+    var QUIZ_BANK = [
+      {
+        id: 'q1',
+        topic: '樟腦與山工銀租金',
+        question: '南庄事件爆發的重要經濟導火線之一，是樟腦業者長期拖欠賽夏族哪一項山林使用租金？',
+        options: ['山工銀（山租）', '海洋漁業稅', '鐵道車票錢', '黃金採礦稅'],
+        answer: 0,
+        explanation: '史料記載，外來業者在賽夏族領域製腦或開墾，須依約支付俗稱「山工銀」的租金，怠付山工銀引發族人強烈不滿。'
+      },
+      {
+        id: 'q2',
+        topic: '樟腦與山工銀租金',
+        question: '1902 年臺灣總督府與內外業者不惜動用武力搶奪南庄山區資源，主要是看中了哪一種珍貴林產？',
+        options: ['樟腦（樟樹資源）', '小麥與玉米', '煤炭與石油', '茶葉與蔗糖'],
+        answer: 0,
+        explanation: '當時南庄山區擁有豐富的天然樟樹林，製煉樟腦利益龐大，成為總督府與本島、日本業者極力爭奪的目標。'
+      },
+      {
+        id: 'q3',
+        topic: '業主權與界碑爭議',
+        question: '日本官方當初用「民木」公告來處理南庄土地問題，這個做法造成什麼爭議？',
+        options: [
+          '只承認原住民對所種樹木有使用權，卻否定族人對土地的集體所有權',
+          '把所有山林都免費送給賽夏族人自由買賣',
+          '禁止任何人在南庄種植或砍伐任何植物',
+          '要求全部族人搬到海邊居住'
+        ],
+        answer: 0,
+        explanation: '日人以「民木」為由僅承認種植養護產物之權，抹殺了賽夏族世代對傳統領域土地的集體所有權概念。'
+      },
+      {
+        id: 'q4',
+        topic: '業主權與界碑爭議',
+        question: '官府在辛抱坂附近釘下什麼東西，讓賽夏族人覺得傳統土地即將被沒收而群情激憤？',
+        options: ['標示木（界碑）', '運動會獎盃', '火車平交道柵欄', '路邊郵筒'],
+        answer: 0,
+        explanation: '官府在部落所屬土地釘立標示木（界碑），使日阿拐與族人深感祖靈土地遭到侵占沒收，激化了衝突。'
+      },
+      {
+        id: 'q5',
+        topic: '林阿水挑撥',
+        question: '日阿拐原本派哪一位管家前往新竹廳陳情阻止占領土地，卻反被收買並傳遞假情報挑撥雙方開戰？',
+        options: ['林阿水', '張有淮', '絲大尾', '樟阿斗'],
+        answer: 0,
+        explanation: '日阿拐派出管家林阿水前往新竹廳交涉，林阿水卻遭有心人士收買，向雙方傳遞假消息挑起戰火。'
+      },
+      {
+        id: 'q6',
+        topic: '林阿水挑撥',
+        question: '關於管家林阿水前往新竹廳陳情的經過，下列哪一個說法符合歷史記載？',
+        options: [
+          '第一次在頭份被重金收買沒到新竹，第二次到新竹故意挑撥「日阿拐要打你們」，並騙日阿拐說官方要派軍征剿',
+          '他成功說服官方歸還所有土地並一起慶祝',
+          '他在半路迷路直接跑回鹿場睡覺',
+          '他把所有山工銀直接分發給每一位小朋友'
+        ],
+        answer: 0,
+        explanation: '林阿水第一次半途被收買折返扯謊，第二次真到新竹廳時刻意激怒官員，同時謊報官府將出兵征剿，使日阿拐信以為真而備戰。'
+      },
+      {
+        id: 'q7',
+        topic: '日阿拐與太祿聯手',
+        question: '南庄事件的主要領導人日阿拐，是南庄哪一個社的頭目？',
+        options: ['南獅里興社（聯興庄）', '加禮宛社', '大港口社', '牡丹社'],
+        answer: 0,
+        explanation: '日阿拐是賽夏族收養的兒子，擔任南庄南獅里興社（早年文獻亦稱聯興庄）頭目，管轄包含八卦力等地。'
+      },
+      {
+        id: 'q8',
+        topic: '日阿拐與太祿聯手',
+        question: '在南庄事件中與日阿拐緊密結盟，並被歷史學者稱為「南庄事件第二主角」的泰雅族頭目是誰？',
+        options: ['鹿場社頭目太祿（Tarao Wawai）', '大豹社頭目瓦旦', '奇萊社頭目', '霧社頭目莫那'],
+        answer: 0,
+        explanation: '泰雅族鹿場社頭目太祿（Tarao Wawai）在樟腦開發壓力下與日阿拐結為同盟，共同發起抗爭，是南庄事件的第二主角。'
+      },
+      {
+        id: 'q9',
+        topic: '切斷田尾電線',
+        question: '1902 年 7 月 8 日上午，部落聯軍聚集番婆石並出擊「田尾」，首要執行的戰術行動是什麼？',
+        options: [
+          '切斷電線，斷絕日方對外聯絡與求援',
+          '架設全新的電報局',
+          '舉辦賽夏族與官府的拔河比賽',
+          '把樟腦桶全部推入海裡'
+        ],
+        answer: 0,
+        explanation: '7 月 8 日清晨族人出至田尾企圖切斷電線，使南庄守備單位一度無法向外聯繫，爭取了包圍行動的時機。'
+      },
+      {
+        id: 'q10',
+        topic: '切斷田尾電線',
+        question: '7 月 8 日聯軍包圍大湳、風尾、大東河的隘勇監督所後，接著占領了哪一處重要山嶺據點？',
+        options: ['辛抱坂', '阿里山', '玉山北峰', '鵝鑾鼻'],
+        answer: 0,
+        explanation: '聯軍切斷電線並包圍多處隘勇監督所後，成功占領戰略要地辛抱坂，與日軍散兵線展開交鋒。'
+      },
+      {
+        id: 'q11',
+        topic: '南庄街區包圍',
+        question: '7 月初約三百五十名族人包圍南庄街區並火燒新街時，臺灣總督府採取了什麼軍事應對？',
+        options: [
+          '調動混成第一旅團步兵、砲兵與工兵，從新竹夜行軍趕往鎮壓',
+          '立刻撤離所有軍警並全面退出臺灣',
+          '只派兩名郵差前去發傳單',
+          '邀請聯軍一起搭乘熱氣球遊覽'
+        ],
+        answer: 0,
+        explanation: '總督親自下令派遣混成第一旅團（步兵、砲兵、工兵），並由新竹守備隊夜行軍馳援南庄，並在番婆石、辛抱坂架砲防守。'
+      },
+      {
+        id: 'q12',
+        topic: '石壁下與紅毛館反攻',
+        question: '面對日軍步兵與砲兵的強大反攻火力，部落聯軍後半段轉進到哪兩個地方繼續防禦抵抗？',
+        options: ['石壁下與紅毛館一帶', '臺北府城北門', '臺南安平古堡', '花蓮七腳川社'],
+        answer: 0,
+        explanation: '面對總督府重兵與大砲反攻，族人轉進至地形險要的石壁下、紅毛館一帶，掩護族人並持續牽制日軍。'
+      },
+      {
+        id: 'q13',
+        topic: '歸順式場伏擊',
+        question: '1902 年 12 月，日方在「番婆石」舉辦了什麼典禮，表面上宣告和平，實際上卻設下埋伏？',
+        options: ['歸順典禮', '豐年祭典', '運動會開幕式', '樟腦博覽會'],
+        answer: 0,
+        explanation: '1902 年 12 月在番婆石舉行的「歸順典禮」實為誘殺伏擊現場，造成多名領袖遇害，揭開了最後的突圍戰。'
+      },
+      {
+        id: 'q14',
+        topic: '逃往向天湖及鹿場',
+        question: '在番婆石歸順式場突圍後，負傷的日阿拐與族人沿著山徑撤退，最後逃往哪兩個山區部落？',
+        options: ['向天湖與鹿場', '淡水與基隆港', '墾丁與牡丹灣', '澎湖與蘭嶼'],
+        answer: 0,
+        explanation: '日阿拐突圍負傷後，在族人保護下經伯公廟山徑撤離，退入向天湖與泰雅族太祿頭目所在的鹿場深山。'
+      },
+      {
+        id: 'q15',
+        topic: '生存空間保衛戰意義',
+        question: '從原住民族自身的歷史視角來看，1902 年「南庄事件」最重要的意義是什麼？',
+        options: [
+          '是一場對抗殖民統治與外來資本掠奪、捍衛傳統領域與生存空間的保衛戰',
+          '只是因為大家迷路而發生的小誤會',
+          '是一場為了爭奪誰跑得比較快的比賽',
+          '是原住民族主動放棄所有山林土地的典禮'
+        ],
+        answer: 0,
+        explanation: '林修澈教授指出，從原住民族觀點來看，南庄事件是環繞樟腦產業衝突、保衛自身生存空間與土地權利的抗爭。'
+      },
+      {
+        id: 'q16',
+        topic: '多元族群結盟',
+        question: '南庄事件除了賽夏族與泰雅族攜手合作外，還有哪些人也曾加入抗爭行列？',
+        options: [
+          '潛匿或生活於山林交界的本島人（含客家人）',
+          '遠從歐洲來的海盜船隊',
+          '北極圈來的愛斯基摩獵人',
+          '古代秦朝的兵馬俑部隊'
+        ],
+        answer: 0,
+        explanation: '日阿拐聯合賽夏族、鄰近泰雅族（鹿場社等）以及部分本島人／客家人共同參與，是跨族群聯手的重大事件。'
+      },
+      {
+        id: 'q17',
+        topic: '賽夏族歷史轉折',
+        question: '南庄事件結束後，日本統治者對賽夏族的態度發生了什麼重大轉變？',
+        options: [
+          '徹底打破日人過去認為賽夏族「順服」的印象，開始實施嚴格的理蕃管理制度',
+          '立刻撤走南庄所有的警察與隘勇線',
+          '停止在臺灣開採任何樟腦',
+          '把總督府搬到向天湖'
+        ],
+        answer: 0,
+        explanation: '南庄事件震撼了臺灣總督府，日人不再視賽夏族為溫順可欺，戰後開始加強警備與嚴格管理制度。'
+      },
+      {
+        id: 'q18',
+        topic: '文化禁忌與認識',
+        question: '在賽夏族的傳統文化與祭儀（如神聖祭典）中，為尊重神靈與先祖，通常需要注意哪一項重要禁忌？',
+        options: [
+          '遵守避鐵禁忌（不隨意攜帶鐵器）與敬畏神聖祭旗，不可冒犯衝撞',
+          '必須穿著金屬盔甲跳舞',
+          '必須把所有樟樹全部砍光',
+          '每天都要吹奏小喇叭叫醒山神'
+        ],
+        answer: 0,
+        explanation: '尊重部落傳統祭儀的紅白祭旗與避鐵規範，是理解原住民族文化主體性的重要一步，就像遊戲中絲娃堅守的態度一樣。'
+      }
+    ];
+
+    // =========================================================================
+    // 5. DYNAMIC AUTO-SIZING CANVAS TEXT BOX UTILITY
+    // =========================================================================
+    function wrapTextForCanvas(ctx, text, maxTextWidth) {
+      var lines = [];
+      var paragraphs = String(text).split('\n');
+      for (var p = 0; p < paragraphs.length; p++) {
+        var str = paragraphs[p];
+        if (!str) {
+          lines.push('');
+          continue;
+        }
+        var current = '';
+        for (var i = 0; i < str.length; i++) {
+          var ch = str.charAt(i);
+          var test = current + ch;
+          if (ctx.measureText(test).width > maxTextWidth && current.length > 0) {
+            lines.push(current);
+            current = ch;
+          } else {
+            current = test;
+          }
+        }
+        if (current) lines.push(current);
+      }
+      return lines;
+    }
+
+    function drawDynamicTextBox(ctx, text, opts) {
+      opts = opts || {};
+      var font = opts.font || 'bold 14px "Noto Sans TC", sans-serif';
+      var paddingX = typeof opts.paddingX === 'number' ? opts.paddingX : 14;
+      var paddingY = typeof opts.paddingY === 'number' ? opts.paddingY : 8;
+      var lineHeight = typeof opts.lineHeight === 'number' ? opts.lineHeight : 20;
+      var maxBoxWidth = typeof opts.maxWidth === 'number' ? opts.maxWidth : 740;
+      var bgColor = opts.bgColor || 'rgba(28, 36, 31, 0.90)';
+      var borderColor = opts.borderColor || '#f2d4a7';
+      var textColor = opts.textColor || '#faf6ef';
+      var align = opts.align || 'center';
+      var centerX = typeof opts.centerX === 'number' ? opts.centerX : 400;
+      var topY = typeof opts.topY === 'number' ? opts.topY : 60;
+      var safeMargin = 10;
+
+      ctx.save();
+      ctx.font = font;
+      var maxInnerWidth = Math.max(40, maxBoxWidth - paddingX * 2);
+      var lines = wrapTextForCanvas(ctx, text, maxInnerWidth);
+      var actualMaxLineW = 0;
+      for (var i = 0; i < lines.length; i++) {
+        var w = ctx.measureText(lines[i]).width;
+        if (w > actualMaxLineW) actualMaxLineW = w;
+      }
+
+      var boxW = Math.ceil(actualMaxLineW + paddingX * 2);
+      var boxH = Math.ceil(lines.length * lineHeight + paddingY * 2);
+
+      var boxX = Math.round(centerX - boxW / 2);
+      var boxY = Math.round(topY);
+      if (!opts.worldSpace) {
+        if (boxX < safeMargin) boxX = safeMargin;
+        if (boxX + boxW > 800 - safeMargin) boxX = 800 - safeMargin - boxW;
+        if (boxY + boxH > 450 - safeMargin) boxY = 450 - safeMargin - boxH;
+        if (boxY < safeMargin) boxY = safeMargin;
+      }
+
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(boxX, boxY, boxW, boxH);
+
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(boxX + 1, boxY + 1, boxW - 2, boxH - 2);
+
+      ctx.fillStyle = borderColor;
+      ctx.fillRect(boxX, boxY, 4, 4);
+      ctx.fillRect(boxX + boxW - 4, boxY, 4, 4);
+      ctx.fillRect(boxX, boxY + boxH - 4, 4, 4);
+      ctx.fillRect(boxX + boxW - 4, boxY + boxH - 4, 4, 4);
+
+      ctx.fillStyle = textColor;
+      ctx.textBaseline = 'middle';
+      for (var j = 0; j < lines.length; j++) {
+        var ty = boxY + paddingY + j * lineHeight + lineHeight / 2;
+        if (align === 'left') {
+          ctx.textAlign = 'left';
+          ctx.fillText(lines[j], boxX + paddingX, ty);
+        } else {
+          ctx.textAlign = 'center';
+          ctx.fillText(lines[j], boxX + boxW / 2, ty);
+        }
+      }
+      ctx.restore();
+      return { x: boxX, y: boxY, w: boxW, h: boxH };
+    }
+
+    // =========================================================================
+    // 6. PIXEL SPRITE RENDERERS (WATAN, SIWA, ALLIES, ENEMIES, ITEMS, PROPS)
+    // =========================================================================
+    function drawWatan(ctx, x, y, w, h, facing, frame, isGiant, isAttacking, starTimer, hurtFlash) {
+      ctx.save();
+      if (hurtFlash > 0 && Math.floor(hurtFlash * 20) % 2 === 0) {
+        ctx.globalAlpha = 0.45;
+      }
+      var cx = x + w / 2;
+      var by = y + h;
+      ctx.translate(cx, by);
+      ctx.scale(facing, 1);
+      var s = isGiant ? 1.25 : 1;
+      ctx.scale(s, s);
+
+      if (starTimer > 0) {
+        var auraColors = ['#ffe066', '#ff6b6b', '#51cf66', '#339af0'];
+        ctx.fillStyle = auraColors[Math.floor(Date.now() / 70) % auraColors.length];
+        ctx.globalAlpha = 0.35;
+        ctx.fillRect(-18, -46, 36, 48);
+        ctx.globalAlpha = 1;
+      }
+
+      var legOffset = (frame % 2 === 1) ? 3 : 0;
+
+      // 打赤腳
+      ctx.fillStyle = '#2d2926';
+      ctx.fillRect(-7, -14, 14, 5);
+      ctx.fillStyle = '#d99e73';
+      ctx.fillRect(-7, -9, 5, 6 + (legOffset > 0 ? -2 : 0));
+      ctx.fillRect(-8, -3 - (legOffset > 0 ? 2 : 0), 7, 3);
+      ctx.fillRect(2, -9, 5, 6 + (legOffset > 0 ? 0 : -1));
+      ctx.fillRect(2, -3, 7, 3);
+
+      // 上衣與貼身斜披肩
+      ctx.fillStyle = '#f2ece1';
+      ctx.fillRect(-8, -28, 16, 15);
+      ctx.fillStyle = '#c9332b';
+      for (var d = 0; d < 12; d += 2) {
+        ctx.fillRect(-8 + d, -28 + d, 6, 4);
+      }
+      ctx.fillStyle = '#1e1c1a';
+      ctx.fillRect(-6, -26, 3, 2);
+      ctx.fillRect(-2, -22, 3, 2);
+      ctx.fillRect(2, -18, 3, 2);
+
+      // 頭與紅白黑平直頭帶
+      ctx.fillStyle = '#d99e73';
+      ctx.fillRect(-7, -41, 14, 13);
+      ctx.fillStyle = '#1f1b18';
+      ctx.fillRect(-8, -43, 16, 5);
+      ctx.fillRect(-8, -40, 3, 8);
+      ctx.fillStyle = '#c9332b';
+      ctx.fillRect(-8, -40, 16, 4);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-6, -39, 3, 2);
+      ctx.fillRect(0, -39, 3, 2);
+      ctx.fillStyle = '#1a1a1a';
+      ctx.fillRect(-3, -39, 3, 2);
+      ctx.fillRect(3, -39, 3, 2);
+      ctx.fillRect(3, -34, 2, 3);
+
+      // 鐵製彎刀
+      ctx.fillStyle = '#d99e73';
+      if (isAttacking) {
+        ctx.fillRect(6, -26, 10, 4);
+        ctx.fillStyle = '#5c3c24';
+        ctx.fillRect(14, -27, 4, 5);
+        ctx.fillStyle = '#c8d6e5';
+        ctx.fillRect(18, -32, 12, 4);
+        ctx.fillRect(24, -36, 8, 4);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(20, -32, 8, 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+        ctx.fillRect(16, -40, 20, 3);
+        ctx.fillRect(28, -37, 8, 18);
+      } else {
+        ctx.fillRect(5, -24, 6, 6);
+        ctx.fillStyle = '#5c3c24';
+        ctx.fillRect(9, -20, 4, 4);
+        ctx.fillStyle = '#b8c8d8';
+        ctx.fillRect(12, -26, 4, 7);
+        ctx.fillRect(14, -30, 5, 4);
+      }
+
+      ctx.restore();
+    }
+
+    function drawSiwa(ctx, x, y, w, h, facing, frame, isGiant, isAttacking, starTimer, hurtFlash) {
+      ctx.save();
+      if (hurtFlash > 0 && Math.floor(hurtFlash * 20) % 2 === 0) {
+        ctx.globalAlpha = 0.45;
+      }
+      var cx = x + w / 2;
+      var by = y + h;
+      ctx.translate(cx, by);
+      ctx.scale(facing, 1);
+      var s = isGiant ? 1.25 : 1;
+      ctx.scale(s, s);
+
+      if (starTimer > 0) {
+        var auraColors = ['#ffe066', '#ff85a1', '#74c0fc', '#b197fc'];
+        ctx.fillStyle = auraColors[Math.floor(Date.now() / 70) % auraColors.length];
+        ctx.globalAlpha = 0.35;
+        ctx.fillRect(-18, -46, 36, 48);
+        ctx.globalAlpha = 1;
+      }
+
+      var legOffset = (frame % 2 === 1) ? 3 : 0;
+
+      // 打赤腳
+      ctx.fillStyle = '#e0a980';
+      ctx.fillRect(-6, -8, 4, 5 + (legOffset > 0 ? -2 : 0));
+      ctx.fillRect(-7, -3 - (legOffset > 0 ? 2 : 0), 6, 3);
+      ctx.fillRect(2, -8, 4, 5);
+      ctx.fillRect(2, -3, 6, 3);
+
+      // 紅白一片裙
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-9, -18, 18, 11);
+      ctx.fillStyle = '#d12c2c';
+      ctx.fillRect(-9, -18, 18, 3);
+      ctx.fillRect(-9, -12, 18, 3);
+      ctx.fillRect(3, -18, 3, 11);
+
+      // 背負式臀鈴
+      var bellSwing = (frame % 2 === 1 || isAttacking) ? -2 : 0;
+      ctx.fillStyle = '#8f5822';
+      ctx.fillRect(-14 + bellSwing, -21, 6, 4);
+      ctx.fillStyle = '#e8c547';
+      ctx.fillRect(-15 + bellSwing, -17, 2, 7);
+      ctx.fillRect(-12 + bellSwing, -17, 2, 8);
+      ctx.fillRect(-9 + bellSwing, -17, 2, 6);
+      ctx.fillStyle = '#d12c2c';
+      ctx.fillRect(-15 + bellSwing, -19, 7, 2);
+
+      // 上衣與頭帶
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-7, -29, 14, 11);
+      ctx.fillStyle = '#d12c2c';
+      ctx.fillRect(-7, -29, 4, 11);
+      ctx.fillRect(3, -29, 4, 11);
+      ctx.fillStyle = '#e0a980';
+      ctx.fillRect(-7, -41, 14, 12);
+      ctx.fillStyle = '#1c1817';
+      ctx.fillRect(-8, -43, 16, 5);
+      ctx.fillRect(-9, -40, 4, 12);
+      ctx.fillStyle = '#d12c2c';
+      ctx.fillRect(-8, -40, 16, 3);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-5, -40, 2, 3);
+      ctx.fillRect(1, -40, 2, 3);
+      ctx.fillStyle = '#1a1a1a';
+      ctx.fillRect(3, -34, 2, 3);
+
+      // 空手無鐵器（臀鈴金光音浪）
+      ctx.fillStyle = '#e0a980';
+      if (isAttacking) {
+        ctx.fillRect(6, -27, 9, 4);
+        ctx.strokeStyle = '#ffd43b';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(16, -25, 14, -Math.PI * 0.45, Math.PI * 0.45);
+        ctx.stroke();
+        ctx.strokeStyle = '#ff6b6b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(20, -25, 20, -Math.PI * 0.4, Math.PI * 0.4);
+        ctx.stroke();
+      } else {
+        ctx.fillRect(5, -24, 5, 5);
+      }
+
+      ctx.restore();
+    }
+
+    function drawEnemySprite(ctx, en) {
+      ctx.save();
+      if (en.hitStunTimer > 0 && Math.floor(en.hitStunTimer * 24) % 2 === 0) {
+        ctx.globalAlpha = 0.55;
+      }
+      var cx = en.x + en.w / 2;
+      var by = en.y + en.h;
+      ctx.translate(cx, by);
+      ctx.scale(en.vx >= 0 ? 1 : -1, 1);
+
+      if (en.type === 'boss') {
+        ctx.fillStyle = '#1b263b';
+        ctx.fillRect(-14, -18, 10, 18);
+        ctx.fillRect(4, -18, 10, 18);
+        ctx.fillStyle = '#1e2f4d';
+        ctx.fillRect(-16, -46, 32, 28);
+        ctx.fillStyle = '#f5c542';
+        ctx.fillRect(-18, -46, 8, 5);
+        ctx.fillRect(10, -46, 8, 5);
+        ctx.fillRect(-2, -42, 4, 20);
+        ctx.fillStyle = '#e0b899';
+        ctx.fillRect(-10, -60, 20, 14);
+        ctx.fillStyle = '#1b263b';
+        ctx.fillRect(-12, -68, 24, 9);
+        ctx.fillStyle = '#f5c542';
+        ctx.fillRect(-12, -61, 24, 2);
+        ctx.fillStyle = '#d9e2ec';
+        ctx.fillRect(14, -36, 18, 4);
+      } else if (en.type === 'thug') {
+        ctx.fillStyle = '#4a3b32';
+        ctx.fillRect(-8, -14, 6, 14);
+        ctx.fillRect(2, -14, 6, 14);
+        ctx.fillStyle = '#7d5a3c';
+        ctx.fillRect(-10, -30, 20, 16);
+        ctx.fillStyle = '#dfb591';
+        ctx.fillRect(-7, -42, 14, 12);
+        ctx.fillStyle = '#a87e4d';
+        ctx.fillRect(-12, -45, 24, 4);
+        ctx.fillRect(-6, -48, 12, 4);
+        ctx.fillStyle = '#8a99a8';
+        ctx.fillRect(8, -28, 8, 5);
+      } else if (en.type === 'guard') {
+        ctx.fillStyle = '#2b3440';
+        ctx.fillRect(-7, -14, 5, 14);
+        ctx.fillRect(2, -14, 5, 14);
+        ctx.fillStyle = '#364559';
+        ctx.fillRect(-9, -30, 18, 16);
+        ctx.fillStyle = '#e2b997';
+        ctx.fillRect(-7, -41, 14, 11);
+        ctx.fillStyle = '#222b36';
+        ctx.fillRect(-9, -46, 18, 6);
+        ctx.fillStyle = '#f5c542';
+        ctx.fillRect(4, -44, 4, 2);
+        ctx.fillStyle = '#5c4028';
+        ctx.fillRect(6, -24, 14, 4);
+      } else {
+        ctx.fillStyle = '#2d3b2d';
+        ctx.fillRect(-7, -14, 5, 14);
+        ctx.fillRect(2, -14, 5, 14);
+        ctx.fillStyle = '#4f5d42';
+        ctx.fillRect(-9, -31, 18, 17);
+        ctx.fillStyle = '#e2b997';
+        ctx.fillRect(-7, -42, 14, 11);
+        ctx.fillStyle = '#3a4530';
+        ctx.fillRect(-9, -47, 18, 6);
+        ctx.fillStyle = '#c8d6e5';
+        ctx.fillRect(8, -25, 14, 3);
+      }
+      ctx.restore();
+    }
+
+    function drawPowerUpSprite(ctx, item, bob) {
+      var x = item.x;
+      var y = item.y + bob;
+      ctx.save();
+      if (item.kind === 'lingzhi') {
+        ctx.fillStyle = '#f5e6c8';
+        ctx.fillRect(x + 8, y + 14, 8, 10);
+        ctx.fillStyle = '#b83230';
+        ctx.fillRect(x + 2, y + 4, 20, 11);
+        ctx.fillStyle = '#ffd43b';
+        ctx.fillRect(x + 5, y + 7, 4, 4);
+        ctx.fillRect(x + 14, y + 6, 4, 4);
+      } else if (item.kind === 'star') {
+        ctx.fillStyle = '#ffd43b';
+        ctx.fillRect(x + 9, y + 2, 6, 20);
+        ctx.fillRect(x + 2, y + 8, 20, 6);
+        ctx.fillRect(x + 5, y + 5, 14, 14);
+        ctx.fillStyle = '#2a302b';
+        ctx.fillRect(x + 8, y + 9, 2, 4);
+        ctx.fillRect(x + 14, y + 9, 2, 4);
+      } else if (item.kind === 'fire') {
+        ctx.fillStyle = '#366948';
+        ctx.fillRect(x + 10, y + 14, 4, 10);
+        ctx.fillRect(x + 4, y + 16, 6, 4);
+        ctx.fillRect(x + 14, y + 16, 6, 4);
+        ctx.fillStyle = '#ff6b35';
+        ctx.fillRect(x + 4, y + 3, 16, 11);
+        ctx.fillStyle = '#ffd43b';
+        ctx.fillRect(x + 8, y + 6, 8, 5);
+      } else if (item.kind === 'riceball') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x + 6, y + 4, 12, 5);
+        ctx.fillRect(x + 4, y + 9, 16, 11);
+        ctx.fillStyle = '#232b24';
+        ctx.fillRect(x + 6, y + 14, 12, 6);
+      } else if (item.kind === 'pactstone') {
+        ctx.fillStyle = '#6c757d';
+        ctx.fillRect(x + 4, y + 6, 16, 14);
+        ctx.fillStyle = '#adb5bd';
+        ctx.fillRect(x + 6, y + 8, 10, 6);
+        ctx.fillStyle = '#c9332b';
+        ctx.fillRect(x + 8, y + 12, 8, 3);
+      }
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 7. GAME ENGINE STATE & LEVEL BUILDER
+    // =========================================================================
+    var canvas = document.getElementById('game-canvas');
+    var ctx = canvas ? canvas.getContext('2d') : null;
+
+    var gameState = {
+      mode: 'title',
+      stageIndex: 0,
+      hero: 'watan',
+      score: 0,
+      cameraX: 0,
+      stageTime: 0,
+      escortTimer: 75,
+      skitIndex: 0,
+      bannerText: '',
+      bannerTimer: 0,
+      bannerBorder: '#f2d4a7',
+      flagSlideProgress: 0,
+      lightningTimer: 0,
+      smokeTimer: 0,
+      cannonTimer: 3.5,
+      player: null,
+      riAkai: null,
+      platforms: [],
+      enemies: [],
+      items: [],
+      props: [],
+      projectiles: [],
+      particles: [],
+      flagpole: null,
+      boss: null,
+      keys: {},
+      jumpBufferTimer: 0,
+      touchState: {
+        leftId: null,
+        leftStartX: 0,
+        leftDir: 0,
+        rightId: null,
+        rightStartY: 0
+      }
+    };
+
+    function createPlayer() {
+      return {
+        x: 90,
+        y: 300,
+        w: 28,
+        h: 44,
+        vx: 0,
+        vy: 0,
+        facing: 1,
+        hp: 5,
+        maxHp: 5,
+        jumpsLeft: 2,
+        onGround: false,
+        coyoteTimer: 0,
+        attackTimer: 0,
+        attackCooldown: 0,
+        attackGraceTimer: 0,
+        invulnTimer: 0,
+        starTimer: 0,
+        giantTimer: 0,
+        fireAmmo: 0,
+        pactAmmo: 0,
+        comboCharge: 35,
+        walkFrame: 0,
+        walkTick: 0,
+        hasHitCurrentSwing: false
+      };
+    }
+
+    function showBanner(msg, duration, borderColor) {
+      gameState.bannerText = msg;
+      gameState.bannerTimer = duration || 3.2;
+      gameState.bannerBorder = borderColor || '#f2d4a7';
+    }
+
+    function spawnParticles(x, y, color, count) {
+      for (var i = 0; i < (count || 8); i++) {
+        gameState.particles.push({
+          x: x,
+          y: y,
+          vx: (Math.random() - 0.5) * 220,
+          vy: -Math.random() * 200 - 40,
+          life: 0.45 + Math.random() * 0.35,
+          size: 4 + Math.floor(Math.random() * 4),
+          color: color
+        });
+      }
+    }
+
+    function updateHudDOM() {
+      var st = STAGES[gameState.stageIndex];
+      var stageBadge = document.getElementById('hud-stage-badge');
+      if (stageBadge && st) {
+        stageBadge.textContent = st.name;
+      }
+      var heroBadge = document.getElementById('hud-hero-badge');
+      if (heroBadge) {
+        heroBadge.textContent = gameState.hero === 'watan'
+          ? '目前角色：瓦旦（泰雅北勢群・鐵製彎刀）'
+          : '目前角色：絲娃（賽夏族・空手無鐵器）';
+      }
+      var cells = document.querySelectorAll('#stage-progress-cells .season-cell');
+      for (var i = 0; i < cells.length; i++) {
+        var idx = parseInt(cells[i].getAttribute('data-stage'), 10);
+        cells[i].classList.remove('is-prep', 'is-peak');
+        if (gameState.mode === 'victory') {
+          if (idx < 5) cells[i].classList.add('is-prep');
+          else cells[i].classList.add('is-peak');
+        } else {
+          if (idx < gameState.stageIndex) cells[i].classList.add('is-prep');
+          else if (idx === gameState.stageIndex) cells[i].classList.add('is-peak');
+        }
+      }
+    }
+
+    function loadStage(idx) {
+      gameState.stageIndex = idx;
+      var st = STAGES[idx];
+      var prevHero = gameState.hero;
+      var p = createPlayer();
+      if (gameState.player && idx > 0) {
+        p.hp = Math.max(4, gameState.player.hp);
+        p.fireAmmo = gameState.player.fireAmmo;
+        p.pactAmmo = gameState.player.pactAmmo;
+        p.comboCharge = Math.max(40, gameState.player.comboCharge);
+      }
+      gameState.hero = prevHero;
+      gameState.player = p;
+      gameState.cameraX = 0;
+      gameState.stageTime = 0;
+      gameState.escortTimer = 75;
+      gameState.skitIndex = 0;
+      gameState.flagSlideProgress = 0;
+      gameState.lightningTimer = 0;
+      gameState.smokeTimer = 0;
+      gameState.cannonTimer = 3.8;
+      gameState.platforms = [];
+      gameState.enemies = [];
+      gameState.items = [];
+      gameState.props = [];
+      gameState.projectiles = [];
+      gameState.particles = [];
+      gameState.boss = null;
+      gameState.riAkai = null;
+
+      var groundSegments = [];
+      if (idx === 0) {
+        groundSegments = [
+          [0, 1100], [1190, 950], [2230, 1300]
+        ];
+        gameState.platforms.push(
+          { x: 320, y: 295, w: 140, h: 18 },
+          { x: 640, y: 255, w: 150, h: 18 },
+          { x: 1100, y: 310, w: 90, h: 18 },
+          { x: 1450, y: 280, w: 160, h: 18 },
+          { x: 1840, y: 245, w: 140, h: 18 },
+          { x: 2140, y: 310, w: 90, h: 18 },
+          { x: 2580, y: 270, w: 180, h: 18 }
+        );
+        gameState.props.push(
+          { kind: 'stake', x: 480, y: 338, w: 28, h: 48, active: true, label: '界碑' },
+          { kind: 'taboo_flag', x: 860, y: 270, w: 26, h: 116, active: true, cooldown: 0 },
+          { kind: 'stake', x: 1320, y: 338, w: 28, h: 48, active: true, label: '界碑' },
+          { kind: 'lin_ashui', x: 1720, y: 336, w: 32, h: 50, active: true, exposed: false },
+          { kind: 'taboo_flag', x: 2420, y: 270, w: 26, h: 116, active: true, cooldown: 0 },
+          { kind: 'stake', x: 2820, y: 338, w: 28, h: 48, active: true, label: '界碑' }
+        );
+        gameState.items.push(
+          { kind: 'lingzhi', x: 370, y: 264, w: 24, h: 24, collected: false },
+          { kind: 'riceball', x: 690, y: 224, w: 24, h: 24, collected: false },
+          { kind: 'fire', x: 1510, y: 248, w: 24, h: 24, collected: false },
+          { kind: 'star', x: 1895, y: 212, w: 24, h: 24, collected: false },
+          { kind: 'pactstone', x: 2650, y: 238, w: 24, h: 24, collected: false }
+        );
+        gameState.enemies.push(
+          makeEnemy('thug', 560, 342, 460, 740),
+          makeEnemy('thug', 1240, 342, 1200, 1520),
+          makeEnemy('guard', 1940, 342, 1820, 2100),
+          makeEnemy('thug', 2300, 342, 2240, 2550),
+          makeEnemy('guard', 2920, 342, 2760, 3100)
+        );
+      } else if (idx === 1) {
+        groundSegments = [
+          [0, 980], [1070, 1100], [2260, 1450]
+        ];
+        gameState.platforms.push(
+          { x: 300, y: 290, w: 150, h: 18 },
+          { x: 620, y: 245, w: 140, h: 18 },
+          { x: 980, y: 315, w: 90, h: 18 },
+          { x: 1360, y: 275, w: 160, h: 18 },
+          { x: 1750, y: 235, w: 160, h: 18 },
+          { x: 2170, y: 315, w: 90, h: 18 },
+          { x: 2560, y: 280, w: 180, h: 18 },
+          { x: 2940, y: 240, w: 150, h: 18 }
+        );
+        gameState.props.push(
+          { kind: 'tarao', x: 220, y: 336, w: 32, h: 50, active: true, cheered: false },
+          { kind: 'pole', x: 540, y: 246, w: 24, h: 140, active: true, cut: false },
+          { kind: 'resin_barrel', x: 860, y: 344, w: 32, h: 42, active: true },
+          { kind: 'pole', x: 1520, y: 246, w: 24, h: 140, active: true, cut: false },
+          { kind: 'resin_barrel', x: 1960, y: 344, w: 32, h: 42, active: true },
+          { kind: 'pole', x: 2680, y: 246, w: 24, h: 140, active: true, cut: false },
+          { kind: 'resin_barrel', x: 3020, y: 344, w: 32, h: 42, active: true }
+        );
+        gameState.items.push(
+          { kind: 'pactstone', x: 350, y: 258, w: 24, h: 24, collected: false },
+          { kind: 'lingzhi', x: 675, y: 212, w: 24, h: 24, collected: false },
+          { kind: 'fire', x: 1420, y: 244, w: 24, h: 24, collected: false },
+          { kind: 'riceball', x: 1810, y: 204, w: 24, h: 24, collected: false },
+          { kind: 'star', x: 2995, y: 208, w: 24, h: 24, collected: false }
+        );
+        gameState.enemies.push(
+          makeEnemy('guard', 680, 342, 580, 920),
+          makeEnemy('guard', 1320, 342, 1180, 1580),
+          makeEnemy('soldier', 1840, 342, 1680, 2120),
+          makeEnemy('guard', 2480, 342, 2320, 2760),
+          makeEnemy('soldier', 3100, 342, 2900, 3280)
+        );
+      } else if (idx === 2) {
+        groundSegments = [
+          [0, 1850], [1940, 980], [3010, 1150]
+        ];
+        gameState.platforms.push(
+          { x: 360, y: 295, w: 150, h: 18 },
+          { x: 760, y: 250, w: 150, h: 18 },
+          { x: 1180, y: 280, w: 160, h: 18 },
+          { x: 1560, y: 240, w: 150, h: 18 },
+          { x: 1850, y: 315, w: 90, h: 18 },
+          { x: 2240, y: 280, w: 170, h: 18 },
+          { x: 2650, y: 245, w: 160, h: 18 },
+          { x: 2920, y: 315, w: 90, h: 18 },
+          { x: 3320, y: 270, w: 170, h: 18 }
+        );
+        gameState.props.push(
+          { kind: 'town_gate', x: 960, y: 286, w: 46, h: 100, active: true, broken: false },
+          { kind: 'phase_marker', x: 1960, y: 286, w: 36, h: 100, active: true, triggered: false },
+          { kind: 'resin_barrel', x: 2480, y: 344, w: 32, h: 42, active: true }
+        );
+        gameState.items.push(
+          { kind: 'lingzhi', x: 420, y: 264, w: 24, h: 24, collected: false },
+          { kind: 'fire', x: 820, y: 218, w: 24, h: 24, collected: false },
+          { kind: 'riceball', x: 1620, y: 208, w: 24, h: 24, collected: false },
+          { kind: 'pactstone', x: 2300, y: 248, w: 24, h: 24, collected: false },
+          { kind: 'star', x: 2715, y: 214, w: 24, h: 24, collected: false },
+          { kind: 'riceball', x: 3380, y: 238, w: 24, h: 24, collected: false }
+        );
+        gameState.enemies.push(
+          makeEnemy('guard', 540, 342, 420, 880),
+          makeEnemy('soldier', 1120, 342, 1020, 1450),
+          makeEnemy('soldier', 1620, 342, 1450, 1800),
+          makeEnemy('soldier', 2180, 342, 2000, 2500),
+          makeEnemy('guard', 2680, 342, 2500, 2880),
+          makeEnemy('soldier', 3250, 342, 3080, 3550)
+        );
+      } else if (idx === 3) {
+        groundSegments = [[0, 2200]];
+        gameState.platforms.push(
+          { x: 260, y: 290, w: 140, h: 18 },
+          { x: 540, y: 250, w: 140, h: 18 },
+          { x: 1120, y: 280, w: 150, h: 18 },
+          { x: 1420, y: 240, w: 150, h: 18 },
+          { x: 1700, y: 280, w: 140, h: 18 }
+        );
+        gameState.items.push(
+          { kind: 'lingzhi', x: 315, y: 258, w: 24, h: 24, collected: false },
+          { kind: 'pactstone', x: 595, y: 218, w: 24, h: 24, collected: false },
+          { kind: 'riceball', x: 1180, y: 248, w: 24, h: 24, collected: false },
+          { kind: 'fire', x: 1480, y: 208, w: 24, h: 24, collected: false },
+          { kind: 'riceball', x: 1755, y: 248, w: 24, h: 24, collected: false }
+        );
+        gameState.enemies.push(
+          makeEnemy('soldier', 640, 342, 460, 880)
+        );
+        var boss = makeEnemy('boss', 1650, 318, 1180, 1880);
+        boss.w = 42;
+        boss.h = 68;
+        boss.hp = 14;
+        boss.maxHp = 14;
+        boss.actionTimer = 1.6;
+        gameState.boss = boss;
+        gameState.enemies.push(boss);
+        gameState.flagpole = { x: 1960, y: 176, h: 210, active: false };
+      } else if (idx === 4) {
+        groundSegments = [
+          [0, 1280], [1360, 1080], [2520, 1220]
+        ];
+        gameState.platforms.push(
+          { x: 420, y: 295, w: 160, h: 18 },
+          { x: 860, y: 265, w: 160, h: 18 },
+          { x: 1280, y: 318, w: 80, h: 18 },
+          { x: 1620, y: 280, w: 180, h: 18 },
+          { x: 2040, y: 250, w: 160, h: 18 },
+          { x: 2440, y: 318, w: 80, h: 18 },
+          { x: 2780, y: 285, w: 180, h: 18 }
+        );
+        gameState.props.push(
+          { kind: 'ambush_tent', x: 320, y: 316, w: 80, h: 70, active: true },
+          { kind: 'bogong_shrine', x: 1840, y: 316, w: 56, h: 70, active: true }
+        );
+        gameState.items.push(
+          { kind: 'riceball', x: 485, y: 263, w: 24, h: 24, collected: false },
+          { kind: 'star', x: 925, y: 233, w: 24, h: 24, collected: false },
+          { kind: 'lingzhi', x: 1695, y: 248, w: 24, h: 24, collected: false },
+          { kind: 'pactstone', x: 2105, y: 218, w: 24, h: 24, collected: false },
+          { kind: 'riceball', x: 2855, y: 253, w: 24, h: 24, collected: false }
+        );
+        gameState.enemies.push(
+          makeEnemy('soldier', 640, 342, 520, 860),
+          makeEnemy('guard', 1080, 342, 920, 1240),
+          makeEnemy('soldier', 1560, 342, 1400, 1800),
+          makeEnemy('soldier', 2140, 342, 1940, 2380),
+          makeEnemy('guard', 2680, 342, 2550, 2940),
+          makeEnemy('soldier', 3120, 342, 2950, 3260)
+        );
+        gameState.riAkai = {
+          x: 55,
+          y: 340,
+          w: 28,
+          h: 46,
+          hp: 6,
+          maxHp: 6,
+          invulnTimer: 0
+        };
+      }
+
+      for (var g = 0; g < groundSegments.length; g++) {
+        gameState.platforms.push({
+          x: groundSegments[g][0],
+          y: 386,
+          w: groundSegments[g][1],
+          h: 64,
+          isGround: true
+        });
+      }
+
+      if (idx !== 3) {
+        gameState.flagpole = {
+          x: st.length - 160,
+          y: st.tallFlag ? 126 : 186,
+          h: st.tallFlag ? 260 : 200,
+          active: true
+        };
+      }
+
+      updateHudDOM();
+    }
+
+    function makeEnemy(type, x, y, minX, maxX) {
+      return {
+        type: type,
+        x: x,
+        y: y,
+        w: 28,
+        h: 44,
+        vx: type === 'soldier' ? -72 : -55,
+        vy: 0,
+        minX: minX,
+        maxX: maxX,
+        hp: type === 'soldier' ? 3 : 2,
+        maxHp: type === 'soldier' ? 3 : 2,
+        alive: true,
+        hitStunTimer: 0,
+        invulnTimer: 0,
+        shootTimer: 1.8 + Math.random() * 1.2,
+        actionTimer: 0
+      };
+    }
+
+    // =========================================================================
+    // 8. INPUT HANDLERS (KEYBOARD + CLEAN TOUCH ZONES + FOCUS LOCK)
+    // =========================================================================
+    function focusGameCanvas() {
+      if (document.activeElement && document.activeElement !== canvas && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+      if (canvas) {
+        try {
+          canvas.focus({ preventScroll: true });
+        } catch (e) {
+          canvas.focus();
+        }
+      }
+    }
+
+    window.addEventListener('blur', function() {
+      gameState.keys = {};
+      gameState.touchState.leftId = null;
+      gameState.touchState.leftDir = 0;
+      gameState.touchState.rightId = null;
+    });
+
+    function handleKeyDown(e) {
+      var code = e.code || e.key;
+      if (code === 'Escape') {
+        var fsShell = document.getElementById('canvas-shell');
+        if (fsShell && fsShell.classList.contains('is-pseudo-fullscreen')) {
+          fsShell.classList.remove('is-pseudo-fullscreen');
+          updateFullscreenButtonLabel();
+          focusGameCanvas();
+          return;
+        }
+      }
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', ' '].indexOf(code) !== -1) {
+        if (gameState.mode !== 'victory') {
+          e.preventDefault();
+        }
+      }
+
+      if (gameState.mode === 'title') {
+        if (code === 'Enter' || code === 'Space') {
+          startAdventure();
+        }
+        return;
+      }
+      if (gameState.mode === 'skit') {
+        if (code === 'Enter' || code === 'Space' || code === 'KeyJ') {
+          advanceSkit();
+        }
+        return;
+      }
+      if (gameState.mode === 'stageclear') {
+        if (code === 'Enter' || code === 'Space') {
+          proceedAfterStageClear();
+        }
+        return;
+      }
+      if (gameState.mode === 'gameover') {
+        if (code === 'Enter' || code === 'Space') {
+          retryCurrentStage();
+        }
+        return;
+      }
+      if (gameState.mode !== 'playing') return;
+
+      var wasDown = !!gameState.keys[code];
+      gameState.keys[code] = true;
+
+      if (!wasDown) {
+        if (code === 'KeyW' || code === 'ArrowUp' || code === 'Space') {
+          gameState.jumpBufferTimer = 0.14;
+        }
+        if (code === 'KeyJ' || code === 'KeyZ' || code === 'KeyX') {
+          triggerAttack();
+        }
+        if (code === 'KeyQ' || code === 'KeyC' || code === 'ShiftLeft' || code === 'ShiftRight') {
+          switchHero();
+        }
+        if (code === 'KeyE' || code === 'KeyR') {
+          triggerComboSkill();
+        }
+      }
+    }
+
+    function handleKeyUp(e) {
+      var code = e.code || e.key;
+      gameState.keys[code] = false;
+      if ((code === 'KeyW' || code === 'ArrowUp' || code === 'Space') && gameState.player && gameState.player.vy < -180) {
+        gameState.player.vy *= 0.6;
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+
+    function getCanvasCoords(clientX, clientY) {
+      if (!canvas) return { x: 0, y: 0 };
+      var rect = canvas.getBoundingClientRect();
+      return {
+        x: ((clientX - rect.left) / rect.width) * 800,
+        y: ((clientY - rect.top) / rect.height) * 450
+      };
+    }
+
+    if (canvas) {
+      canvas.addEventListener('pointerdown', function(e) {
+        SoundFX.ensureCtx();
+        focusGameCanvas();
+        var pt = getCanvasCoords(e.clientX, e.clientY);
+
+        if (gameState.mode === 'title') {
+          startAdventure();
+          return;
+        }
+        if (gameState.mode === 'skit') {
+          advanceSkit();
+          return;
+        }
+        if (gameState.mode === 'stageclear') {
+          proceedAfterStageClear();
+          return;
+        }
+        if (gameState.mode === 'gameover') {
+          retryCurrentStage();
+          return;
+        }
+        if (gameState.mode === 'paused') {
+          togglePause();
+          return;
+        }
+        if (gameState.mode !== 'playing') return;
+
+        if (pt.x < 190 && pt.y < 60) {
+          switchHero();
+          return;
+        }
+
+        if (pt.x < 360) {
+          gameState.touchState.leftId = e.pointerId;
+          gameState.touchState.leftStartX = pt.x;
+          var pScreenX = gameState.player.x - gameState.cameraX;
+          gameState.touchState.leftDir = pt.x < Math.max(140, pScreenX) ? -1 : 1;
+        } else {
+          if (gameState.touchState.rightId !== null && gameState.touchState.rightId !== e.pointerId) {
+            switchHero();
+            return;
+          }
+          gameState.touchState.rightId = e.pointerId;
+          gameState.touchState.rightStartY = pt.y;
+          if (pt.y < 245) {
+            gameState.jumpBufferTimer = 0.14;
+          } else {
+            triggerAttack();
+          }
+        }
+      });
+
+      canvas.addEventListener('pointermove', function(e) {
+        if (gameState.mode !== 'playing') return;
+        var pt = getCanvasCoords(e.clientX, e.clientY);
+        if (e.pointerId === gameState.touchState.leftId) {
+          var dx = pt.x - gameState.touchState.leftStartX;
+          if (dx < -14) gameState.touchState.leftDir = -1;
+          else if (dx > 14) gameState.touchState.leftDir = 1;
+        } else if (e.pointerId === gameState.touchState.rightId) {
+          if (gameState.touchState.rightStartY - pt.y > 42) {
+            triggerComboSkill();
+            gameState.touchState.rightStartY = pt.y;
+          }
+        }
+      });
+
+      canvas.addEventListener('pointerup', function(e) {
+        if (e.pointerId === gameState.touchState.leftId) {
+          gameState.touchState.leftId = null;
+          gameState.touchState.leftDir = 0;
+        }
+        if (e.pointerId === gameState.touchState.rightId) {
+          gameState.touchState.rightId = null;
+        }
+      });
+
+      canvas.addEventListener('pointercancel', function(e) {
+        if (e.pointerId === gameState.touchState.leftId) {
+          gameState.touchState.leftId = null;
+          gameState.touchState.leftDir = 0;
+        }
+        if (e.pointerId === gameState.touchState.rightId) {
+          gameState.touchState.rightId = null;
+        }
+      });
+    }
+
+    // =========================================================================
+    // 9. CORE GAME ACTIONS (HERO SWITCH, ATTACK, COMBO / WA'EN SUMMON)
+    // =========================================================================
+    function switchHero() {
+      if (gameState.mode !== 'playing') return;
+      gameState.hero = gameState.hero === 'watan' ? 'siwa' : 'watan';
+      SoundFX.playSwitch();
+      var p = gameState.player;
+      spawnParticles(p.x + p.w / 2, p.y + p.h / 2, '#ffd43b', 10);
+      var msg = gameState.hero === 'watan'
+        ? '切換為「瓦旦」：鐵製彎刀強力劈砍！'
+        : '切換為「絲娃」：空手避鐵・臀鈴音浪靈巧跳！';
+      showBanner(msg, 2.2, gameState.hero === 'watan' ? '#c9332b' : '#ffd43b');
+      updateHudDOM();
+    }
+
+    function triggerAttack() {
+      var p = gameState.player;
+      if (!p || p.attackCooldown > 0) return;
+
+      p.attackTimer = 0.24;
+      p.attackCooldown = 0.28;
+      p.hasHitCurrentSwing = false;
+
+      if (gameState.hero === 'watan') {
+        SoundFX.playSlash();
+      } else {
+        SoundFX.playBell();
+      }
+
+      if (p.fireAmmo > 0) {
+        p.fireAmmo--;
+        SoundFX.playThrow();
+        gameState.projectiles.push({
+          fromPlayer: true,
+          kind: 'fire',
+          x: p.x + (p.facing > 0 ? p.w : -12),
+          y: p.y + 14,
+          w: 16,
+          h: 16,
+          vx: p.facing * 430,
+          vy: -40,
+          gravity: 160,
+          life: 1.5,
+          damage: 2
+        });
+      } else if (p.pactAmmo > 0) {
+        p.pactAmmo--;
+        SoundFX.playThrow();
+        gameState.projectiles.push({
+          fromPlayer: true,
+          kind: 'pactstone',
+          x: p.x + (p.facing > 0 ? p.w : -14),
+          y: p.y + 10,
+          w: 18,
+          h: 18,
+          vx: p.facing * 370,
+          vy: -170,
+          gravity: 540,
+          life: 2.0,
+          damage: 3
+        });
+      }
+    }
+
+    function triggerComboSkill() {
+      var p = gameState.player;
+      if (!p || p.comboCharge < 100) {
+        showBanner('盟約能量 ' + Math.floor(p ? p.comboCharge : 0) + '%，集滿 100% 即可召喚雷女娃恩與合體技！', 2.0, '#74c0fc');
+        return;
+      }
+
+      p.comboCharge = 0;
+      p.invulnTimer = 2.0;
+      gameState.lightningTimer = 1.1;
+      SoundFX.playThunder();
+
+      var msg = gameState.hero === 'siwa'
+        ? '絲娃堅守避鐵禁忌・召喚「雷女娃恩」與瓦旦發動山林合體技！'
+        : '瓦旦與絲娃啟動「泰雅賽夏合體技」・召喚雷女娃恩神雷助陣！';
+      showBanner(msg, 3.6, '#74c0fc');
+
+      for (var i = 0; i < gameState.enemies.length; i++) {
+        var en = gameState.enemies[i];
+        if (!en.alive) continue;
+        if (Math.abs(en.x - p.x) < 480) {
+          var dmg = en.type === 'boss' ? 4 : 99;
+          damageEnemy(en, dmg, p.x < en.x ? 1 : -1);
+          spawnParticles(en.x + en.w / 2, en.y + 10, '#74c0fc', 14);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 10. COMBAT, HIT-PRIORITY & WORLD UPDATE LOOP
+    // =========================================================================
+    function damageEnemy(en, dmg, dir) {
+      if (!en.alive || en.invulnTimer > 0) return false;
+      en.hp -= dmg;
+      en.hitStunTimer = 0.5;
+      en.invulnTimer = 0.22;
+      en.vx = dir * (en.type === 'boss' ? 95 : 155);
+      SoundFX.playHit();
+      spawnParticles(en.x + en.w / 2, en.y + en.h / 2, '#ffd43b', 10);
+
+      if (en.hp <= 0) {
+        en.alive = false;
+        var pts = en.type === 'boss' ? 1200 : 150;
+        gameState.score += pts;
+        gameState.player.comboCharge = Math.min(100, gameState.player.comboCharge + 18);
+        spawnParticles(en.x + en.w / 2, en.y + en.h / 2, '#ff8787', 16);
+        if (en.type === 'boss') {
+          showBanner('擊退南庄守備隊長！族人安全撤入深山！快跳上旗桿過關！', 4.0, '#51cf66');
+          if (gameState.flagpole) gameState.flagpole.active = true;
+        }
+      } else {
+        gameState.player.comboCharge = Math.min(100, gameState.player.comboCharge + 10);
+      }
+      return true;
+    }
+
+    function hurtPlayer(amount, msg) {
+      var p = gameState.player;
+      if (!p || p.invulnTimer > 0 || p.starTimer > 0) return;
+      p.hp -= amount;
+      p.invulnTimer = 1.25;
+      p.vy = -240;
+      SoundFX.playHurt();
+      spawnParticles(p.x + p.w / 2, p.y + p.h / 2, '#ff6b6b', 12);
+      if (msg) showBanner(msg, 2.8, '#ff6b6b');
+      if (p.hp <= 0) {
+        p.hp = 0;
+        gameState.mode = 'gameover';
+      }
+    }
+
+    function aabbOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
+      return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+    }
+
+    function updateGame(dt) {
+      if (gameState.mode === 'flagslide') {
+        gameState.flagSlideProgress += dt * 1.1;
+        var fp = gameState.flagpole;
+        if (fp && gameState.player) {
+          gameState.player.x = fp.x - 16;
+          var targetY = 386 - gameState.player.h;
+          gameState.player.y = Math.min(targetY, gameState.player.y + 220 * dt);
+        }
+        if (gameState.flagSlideProgress >= 1.45) {
+          completeCurrentStage();
+        }
+        updateParticles(dt);
+        return;
+      }
+
+      if (gameState.mode !== 'playing') return;
+
+      var st = STAGES[gameState.stageIndex];
+      var p = gameState.player;
+      gameState.stageTime += dt;
+      if (gameState.bannerTimer > 0) gameState.bannerTimer -= dt;
+      if (gameState.lightningTimer > 0) gameState.lightningTimer -= dt;
+      if (gameState.smokeTimer > 0) gameState.smokeTimer -= dt;
+
+      if (p.attackTimer > 0) p.attackTimer -= dt;
+      if (p.attackCooldown > 0) p.attackCooldown -= dt;
+      if (p.attackGraceTimer > 0) p.attackGraceTimer -= dt;
+      if (p.invulnTimer > 0) p.invulnTimer -= dt;
+      if (p.starTimer > 0) p.starTimer -= dt;
+      if (p.giantTimer > 0) p.giantTimer -= dt;
+      if (gameState.jumpBufferTimer > 0) gameState.jumpBufferTimer -= dt;
+
+      if (st.autoScroll) {
+        var scrollSpeed = 88;
+        gameState.cameraX = Math.min(st.length - 800, gameState.cameraX + scrollSpeed * dt);
+        gameState.escortTimer -= dt;
+        if (gameState.escortTimer <= 0) {
+          gameState.escortTimer = 0;
+          showBanner('追兵包圍山徑，護送時間到！請再試一次！', 3.0, '#ff6b6b');
+          gameState.mode = 'gameover';
+          return;
+        }
+      }
+
+      if (gameState.stageIndex === 2 && p.x > 1950) {
+        gameState.cannonTimer -= dt;
+        if (gameState.cannonTimer <= 0) {
+          gameState.cannonTimer = 3.2;
+          gameState.projectiles.push({
+            fromPlayer: false,
+            kind: 'cannon',
+            x: p.x + 220,
+            y: -20,
+            w: 18,
+            h: 18,
+            vx: -110,
+            vy: 80,
+            gravity: 340,
+            life: 3.0,
+            damage: 1
+          });
+          showBanner('小心！番婆石日軍砲火襲來！', 2.0, '#ffa94d');
+        }
+      }
+
+      var moveDir = 0;
+      if (gameState.keys['KeyA'] || gameState.keys['ArrowLeft']) moveDir -= 1;
+      if (gameState.keys['KeyD'] || gameState.keys['ArrowRight']) moveDir += 1;
+      if (gameState.touchState.leftDir !== 0) moveDir = gameState.touchState.leftDir;
+
+      var speed = gameState.hero === 'siwa' ? 245 : 225;
+      if (p.starTimer > 0) speed += 40;
+      p.vx = moveDir * speed;
+      if (moveDir !== 0) {
+        p.facing = moveDir;
+        p.walkTick += dt * 10;
+        p.walkFrame = Math.floor(p.walkTick) % 2;
+      } else {
+        p.walkFrame = 0;
+      }
+
+      if (p.onGround) {
+        p.coyoteTimer = 0.1;
+        p.jumpsLeft = 2;
+      } else {
+        p.coyoteTimer -= dt;
+      }
+
+      if (gameState.jumpBufferTimer > 0) {
+        if (p.coyoteTimer > 0) {
+          p.vy = gameState.hero === 'siwa' ? -495 : -475;
+          p.onGround = false;
+          p.coyoteTimer = 0;
+          p.jumpsLeft = 1;
+          gameState.jumpBufferTimer = 0;
+          SoundFX.playJump(false);
+          spawnParticles(p.x + p.w / 2, p.y + p.h, '#e8e0d2', 5);
+        } else if (p.jumpsLeft > 0) {
+          p.vy = gameState.hero === 'siwa' ? -460 : -440;
+          p.jumpsLeft = 0;
+          gameState.jumpBufferTimer = 0;
+          SoundFX.playJump(true);
+          spawnParticles(p.x + p.w / 2, p.y + p.h, '#ffd43b', 7);
+        }
+      }
+
+      p.vy = Math.min(720, p.vy + 1180 * dt);
+      p.x += p.vx * dt;
+      if (p.x < 10) p.x = 10;
+      if (st.autoScroll) {
+        if (p.x < gameState.cameraX + 20) p.x = gameState.cameraX + 20;
+        if (p.x > gameState.cameraX + 750) p.x = gameState.cameraX + 750;
+      } else {
+        if (p.x > st.length - 40) p.x = st.length - 40;
+      }
+
+      var prevY = p.y;
+      p.y += p.vy * dt;
+      p.onGround = false;
+
+      for (var i = 0; i < gameState.platforms.length; i++) {
+        var plat = gameState.platforms[i];
+        if (p.x + p.w > plat.x + 2 && p.x < plat.x + plat.w - 2) {
+          if (p.vy >= 0 && prevY + p.h <= plat.y + 12 && p.y + p.h >= plat.y) {
+            p.y = plat.y - p.h;
+            p.vy = 0;
+            p.onGround = true;
+          }
+        }
+      }
+
+      if (p.y > 465) {
+        p.hp -= 1;
+        SoundFX.playHurt();
+        if (p.hp <= 0) {
+          p.hp = 0;
+          gameState.mode = 'gameover';
+          return;
+        }
+        p.invulnTimer = 1.5;
+        p.vy = -420;
+        p.x = Math.max(80, st.autoScroll ? gameState.cameraX + 140 : p.x - 110);
+        p.y = 240;
+        showBanner('差點掉進山谷！消耗 1 點元氣拉回山徑！', 2.4, '#ffa94d');
+      }
+
+      if (!st.autoScroll) {
+        var targetCam = p.x - 300;
+        if (targetCam < 0) targetCam = 0;
+        if (targetCam > st.length - 800) targetCam = st.length - 800;
+        gameState.cameraX += (targetCam - gameState.cameraX) * Math.min(1, dt * 8);
+      }
+
+      var meleeReach = (gameState.hero === 'watan' ? 46 : 44) + (p.giantTimer > 0 ? 14 : 0);
+      var attackBox = null;
+      if (p.attackTimer > 0) {
+        attackBox = {
+          x: p.facing > 0 ? p.x + p.w * 0.4 : p.x - meleeReach + p.w * 0.6,
+          y: p.y - 6,
+          w: meleeReach,
+          h: p.h + 12
+        };
+      }
+
+      for (var pr = 0; pr < gameState.props.length; pr++) {
+        var prop = gameState.props[pr];
+        if (!prop.active) continue;
+        if (prop.cooldown > 0) prop.cooldown -= dt;
+
+        if (prop.kind === 'tarao' && !prop.cheered && Math.abs(p.x - prop.x) < 75) {
+          prop.cheered = true;
+          p.pactAmmo += 4;
+          p.comboCharge = Math.min(100, p.comboCharge + 25);
+          SoundFX.playPowerup();
+          showBanner('太祿頭目：鹿場社來支援了！贈送 4 顆埋石盟約彈丸！', 3.2, '#51cf66');
+        }
+        if (prop.kind === 'phase_marker' && !prop.triggered && p.x >= prop.x) {
+          prop.triggered = true;
+          SoundFX.playHurt();
+          showBanner('日軍步砲隊展開反攻！快往石壁下與紅毛館山區轉進！', 3.6, '#ffa94d');
+        }
+        if (prop.kind === 'taboo_flag' && prop.cooldown <= 0) {
+          if (aabbOverlap(p.x, p.y, p.w, p.h, prop.x + 4, prop.y + 8, prop.w - 8, prop.h - 8)) {
+            prop.cooldown = 1.6;
+            hurtPlayer(1, '觸犯禁忌！碰觸賽夏「紅白大祭高旗」扣 1 點元氣！');
+          }
+        }
+
+        if (attackBox && aabbOverlap(attackBox.x, attackBox.y, attackBox.w, attackBox.h, prop.x, prop.y, prop.w, prop.h)) {
+          if (prop.kind === 'stake') {
+            prop.active = false;
+            gameState.score += 200;
+            p.comboCharge = Math.min(100, p.comboCharge + 15);
+            SoundFX.playHit();
+            spawnParticles(prop.x + 14, prop.y + 24, '#e8e0d2', 12);
+            showBanner('拔除官府界碑！守護傳統土地主權 +200 分', 2.6, '#51cf66');
+          } else if (prop.kind === 'lin_ashui' && !prop.exposed) {
+            prop.exposed = true;
+            gameState.score += 300;
+            p.comboCharge = Math.min(100, p.comboCharge + 20);
+            SoundFX.playBonus();
+            spawnParticles(prop.x + 16, prop.y + 20, '#ffd43b', 14);
+            showBanner('揭穿林阿水收賄假情報！不能被挑撥離間！+300 分', 3.4, '#ffd43b');
+          } else if (prop.kind === 'pole' && !prop.cut) {
+            prop.cut = true;
+            gameState.score += 250;
+            p.comboCharge = Math.min(100, p.comboCharge + 18);
+            SoundFX.playHit();
+            spawnParticles(prop.x + 12, prop.y + 40, '#74c0fc', 16);
+            showBanner('7 月 8 日切斷田尾電線！成功阻止日軍呼叫增援！+250 分', 3.2, '#74c0fc');
+          } else if (prop.kind === 'resin_barrel') {
+            prop.active = false;
+            gameState.smokeTimer = 5.5;
+            gameState.score += 180;
+            SoundFX.playHit();
+            spawnParticles(prop.x + 16, prop.y + 20, '#ced4da', 20);
+            showBanner('打破松脂桶製造濃煙掩護！敵人暫時無法瞄準射擊！', 3.2, '#ced4da');
+          } else if (prop.kind === 'town_gate' && !prop.broken) {
+            prop.broken = true;
+            gameState.score += 250;
+            SoundFX.playHit();
+            spawnParticles(prop.x + 20, prop.y + 40, '#ffa94d', 16);
+            showBanner('攻破南庄街區柵欄！持續朝前推進！', 2.6, '#ffa94d');
+          }
+        }
+      }
+
+      if (attackBox && !p.hasHitCurrentSwing) {
+        var meleeDmg = (gameState.hero === 'watan' ? 2 : 1) + (p.giantTimer > 0 ? 1 : 0);
+        for (var eIdx = 0; eIdx < gameState.enemies.length; eIdx++) {
+          var targetEn = gameState.enemies[eIdx];
+          if (!targetEn.alive) continue;
+          if (aabbOverlap(attackBox.x, attackBox.y, attackBox.w, attackBox.h, targetEn.x - 4, targetEn.y - 4, targetEn.w + 8, targetEn.h + 8)) {
+            if (damageEnemy(targetEn, meleeDmg, p.facing)) {
+              p.attackGraceTimer = 0.25;
+              p.hasHitCurrentSwing = true;
+            }
+          }
+        }
+      }
+
+      for (var it = 0; it < gameState.items.length; it++) {
+        var item = gameState.items[it];
+        if (item.collected) continue;
+        if (aabbOverlap(p.x - 4, p.y - 4, p.w + 8, p.h + 8, item.x, item.y, item.w, item.h)) {
+          item.collected = true;
+          SoundFX.playPowerup();
+          gameState.score += 100;
+          spawnParticles(item.x + 12, item.y + 12, '#ffd43b', 10);
+
+          if (item.kind === 'lingzhi') {
+            p.hp = Math.min(p.maxHp, p.hp + 1);
+            p.giantTimer = 14;
+            showBanner('吃到長大菇／靈芝！元氣 +1，體魄強化攻擊變強！', 2.8, '#ff8787');
+          } else if (item.kind === 'star') {
+            p.starTimer = 9;
+            showBanner('獲得無敵星！山靈閃耀護體，橫衝直撞不扣血！', 2.8, '#ffd43b');
+          } else if (item.kind === 'fire') {
+            p.fireAmmo += 6;
+            showBanner('獲得火種花！按攻擊可發射 6 枚神聖火球！', 2.8, '#ff922b');
+          } else if (item.kind === 'riceball') {
+            p.hp = Math.min(p.maxHp, p.hp + 2);
+            if (gameState.riAkai) {
+              gameState.riAkai.hp = Math.min(gameState.riAkai.maxHp, gameState.riAkai.hp + 2);
+            }
+            showBanner('吃到獵人飯糰！元氣大補 +2！', 2.4, '#51cf66');
+          } else if (item.kind === 'pactstone') {
+            p.pactAmmo += 5;
+            showBanner('獲得埋石盟約彈丸！按攻擊擲出 5 顆強力盟約石彈！', 2.8, '#adb5bd');
+          }
+        }
+      }
+
+      for (var prj = gameState.projectiles.length - 1; prj >= 0; prj--) {
+        var b = gameState.projectiles[prj];
+        b.life -= dt;
+        b.vy += (b.gravity || 0) * dt;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+
+        var removeProj = b.life <= 0 || b.y > 460;
+        if (b.fromPlayer) {
+          for (var ei = 0; ei < gameState.enemies.length; ei++) {
+            var en2 = gameState.enemies[ei];
+            if (en2.alive && aabbOverlap(b.x, b.y, b.w, b.h, en2.x, en2.y, en2.w, en2.h)) {
+              damageEnemy(en2, b.damage, b.vx >= 0 ? 1 : -1);
+              removeProj = true;
+              break;
+            }
+          }
+        } else {
+          if (aabbOverlap(b.x, b.y, b.w, b.h, p.x + 4, p.y + 4, p.w - 8, p.h - 8)) {
+            if (p.starTimer <= 0 && p.attackTimer <= 0) {
+              hurtPlayer(b.damage, '被砲火子彈擦傷！注意閃避！');
+            }
+            removeProj = true;
+          }
+          if (gameState.riAkai && aabbOverlap(b.x, b.y, b.w, b.h, gameState.riAkai.x, gameState.riAkai.y, gameState.riAkai.w, gameState.riAkai.h)) {
+            if (gameState.riAkai.invulnTimer <= 0) {
+              gameState.riAkai.hp -= 1;
+              gameState.riAkai.invulnTimer = 1.2;
+              SoundFX.playHurt();
+              showBanner('日阿拐頭目受到攻擊！快擋在他前面！', 2.2, '#ff6b6b');
+              if (gameState.riAkai.hp <= 0) {
+                gameState.mode = 'gameover';
+                return;
+              }
+            }
+            removeProj = true;
+          }
+        }
+        if (removeProj) {
+          gameState.projectiles.splice(prj, 1);
+        }
+      }
+
+      for (var k = 0; k < gameState.enemies.length; k++) {
+        var en = gameState.enemies[k];
+        if (!en.alive) continue;
+        if (en.hitStunTimer > 0) en.hitStunTimer -= dt;
+        if (en.invulnTimer > 0) en.invulnTimer -= dt;
+
+        if (en.hitStunTimer <= 0) {
+          if (en.type === 'boss') {
+            var distToPlayer = p.x - en.x;
+            en.actionTimer -= dt;
+            if (Math.abs(distToPlayer) < 420 && en.actionTimer <= 0) {
+              en.actionTimer = 2.2;
+              if (Math.random() < 0.55) {
+                en.vx = distToPlayer >= 0 ? 175 : -175;
+                showBanner('守備隊長揮刀衝刺！跳起來或用合體技反擊！', 1.8, '#ffa94d');
+              } else {
+                en.vx = 0;
+                gameState.projectiles.push({
+                  fromPlayer: false,
+                  kind: 'bullet',
+                  x: en.x + (distToPlayer >= 0 ? en.w : -10),
+                  y: en.y + 26,
+                  w: 10,
+                  h: 6,
+                  vx: (distToPlayer >= 0 ? 1 : -1) * 260,
+                  vy: 0,
+                  gravity: 0,
+                  life: 2.2,
+                  damage: 1
+                });
+              }
+            } else if (en.actionTimer < 1.2 && Math.abs(en.vx) > 100) {
+              en.vx = (distToPlayer >= 0 ? 1 : -1) * 65;
+            }
+          } else {
+            if (Math.abs(en.vx) < 40) en.vx = en.vx >= 0 ? 55 : -55;
+            if ((en.type === 'guard' || en.type === 'soldier') && gameState.smokeTimer <= 0) {
+              if (Math.abs(en.x - p.x) < 340 && Math.abs(en.y - p.y) < 90) {
+                en.shootTimer -= dt;
+                if (en.shootTimer <= 0) {
+                  en.shootTimer = 2.6 + Math.random();
+                  var dirToP = p.x >= en.x ? 1 : -1;
+                  gameState.projectiles.push({
+                    fromPlayer: false,
+                    kind: 'bullet',
+                    x: en.x + (dirToP > 0 ? en.w : -8),
+                    y: en.y + 18,
+                    w: 9,
+                    h: 5,
+                    vx: dirToP * 230,
+                    vy: 0,
+                    gravity: 0,
+                    life: 2.0,
+                    damage: 1
+                  });
+                }
+              }
+            }
+          }
+        }
+
+        en.x += en.vx * dt;
+        if (en.x < en.minX) {
+          en.x = en.minX;
+          en.vx = Math.abs(en.vx);
+        }
+        if (en.x > en.maxX) {
+          en.x = en.maxX;
+          en.vx = -Math.abs(en.vx);
+        }
+
+        if (aabbOverlap(p.x + 3, p.y + 3, p.w - 6, p.h - 6, en.x + 2, en.y + 2, en.w - 4, en.h - 4)) {
+          if (p.starTimer > 0) {
+            damageEnemy(en, 99, p.facing);
+          } else if (en.hitStunTimer <= 0 && p.attackGraceTimer <= 0 && p.attackTimer <= 0) {
+            hurtPlayer(1, '被敵人撞到了！善用二段跳或先出招攻擊！');
+          }
+        }
+      }
+
+      if (gameState.riAkai) {
+        var r = gameState.riAkai;
+        if (r.invulnTimer > 0) r.invulnTimer -= dt;
+        var targetRiX = Math.max(gameState.cameraX + 46, p.x - 56);
+        r.x += (targetRiX - r.x) * Math.min(1, dt * 3.5);
+        for (var re = 0; re < gameState.enemies.length; re++) {
+          var ren = gameState.enemies[re];
+          if (ren.alive && ren.hitStunTimer <= 0 && aabbOverlap(r.x, r.y, r.w, r.h, ren.x, ren.y, ren.w, ren.h)) {
+            if (r.invulnTimer <= 0) {
+              r.hp -= 1;
+              r.invulnTimer = 1.4;
+              SoundFX.playHurt();
+              showBanner('追兵靠近負傷的日阿拐了！快回頭擊退追兵！', 2.4, '#ff6b6b');
+              if (r.hp <= 0) {
+                gameState.mode = 'gameover';
+                return;
+              }
+            }
+          }
+        }
+      }
+
+      var fpGoal = gameState.flagpole;
+      if (fpGoal && fpGoal.active) {
+        if (aabbOverlap(p.x, p.y, p.w, p.h, fpGoal.x - 10, fpGoal.y, 26, fpGoal.h)) {
+          var heightBonus = Math.max(100, Math.round((386 - p.y) * 3));
+          gameState.score += heightBonus;
+          gameState.mode = 'flagslide';
+          gameState.flagSlideProgress = 0;
+          if (st.tallFlag) {
+            SoundFX.playFinalVictory();
+            showBanner('抵達向天湖與鹿場高旗！突圍成功！+' + heightBonus + ' 分', 4.0, '#ffd43b');
+          } else {
+            SoundFX.playFlagpole();
+            showBanner('跳上旗桿通關！高度獎勵 +' + heightBonus + ' 分', 3.0, '#51cf66');
+          }
+          spawnParticles(fpGoal.x, p.y + 10, '#ffd43b', 22);
+        }
+      }
+
+      updateParticles(dt);
+    }
+
+    function updateParticles(dt) {
+      for (var i = gameState.particles.length - 1; i >= 0; i--) {
+        var pt = gameState.particles[i];
+        pt.life -= dt;
+        pt.vy += 420 * dt;
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        if (pt.life <= 0) gameState.particles.splice(i, 1);
+      }
+    }
+
+    // =========================================================================
+    // 11. CANVAS RENDERER
+    // =========================================================================
+    function renderGame() {
+      if (!ctx) return;
+      var st = STAGES[gameState.stageIndex];
+      ctx.clearRect(0, 0, 800, 450);
+
+      var skyGrad = ctx.createLinearGradient(0, 0, 0, 450);
+      if (gameState.stageIndex === 2 && gameState.player && gameState.player.x > 1950) {
+        skyGrad.addColorStop(0, '#543344');
+        skyGrad.addColorStop(1, '#d98a5b');
+      } else {
+        skyGrad.addColorStop(0, st.skyTop);
+        skyGrad.addColorStop(1, st.skyBottom);
+      }
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, 800, 450);
+
+      if (gameState.lightningTimer > 0) {
+        if (Math.floor(gameState.lightningTimer * 18) % 2 === 0) {
+          ctx.fillStyle = 'rgba(216, 245, 255, 0.42)';
+          ctx.fillRect(0, 0, 800, 450);
+        }
+        ctx.fillStyle = '#fff3bf';
+        for (var lb = 0; lb < 4; lb++) {
+          var lx = 130 + lb * 185;
+          ctx.fillRect(lx, 0, 8, 120);
+          ctx.fillRect(lx - 18, 120, 26, 8);
+          ctx.fillRect(lx - 18, 120, 8, 140);
+          ctx.fillRect(lx - 32, 260, 22, 8);
+          ctx.fillRect(lx - 32, 260, 8, 126);
+        }
+      }
+
+      var cam = gameState.cameraX;
+      ctx.fillStyle = st.hillFar;
+      for (var m = -1; m < 6; m++) {
+        var mx = m * 240 - ((cam * 0.25) % 240);
+        ctx.beginPath();
+        ctx.moveTo(mx, 386);
+        ctx.lineTo(mx + 120, 175);
+        ctx.lineTo(mx + 240, 386);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.fillStyle = st.hillNear;
+      for (var n = -1; n < 7; n++) {
+        var nx = n * 190 - ((cam * 0.48) % 190);
+        ctx.beginPath();
+        ctx.moveTo(nx, 386);
+        ctx.lineTo(nx + 95, 240);
+        ctx.lineTo(nx + 190, 386);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.save();
+      ctx.translate(-cam, 0);
+
+      for (var tx = 80; tx < st.length; tx += 220) {
+        if (gameState.stageIndex === 2 && tx < 1800) {
+          ctx.fillStyle = '#8f7256';
+          ctx.fillRect(tx, 266, 110, 120);
+          ctx.fillStyle = '#3d332d';
+          ctx.fillRect(tx - 10, 246, 130, 22);
+          ctx.fillStyle = '#f2d4a7';
+          ctx.fillRect(tx + 20, 290, 24, 28);
+          ctx.fillRect(tx + 66, 290, 24, 28);
+        } else {
+          ctx.fillStyle = '#5c4028';
+          ctx.fillRect(tx, 250, 22, 136);
+          ctx.fillStyle = '#2d5939';
+          ctx.fillRect(tx - 34, 195, 90, 62);
+          ctx.fillStyle = '#3e784c';
+          ctx.fillRect(tx - 24, 165, 70, 42);
+        }
+      }
+
+      for (var pIdx = 0; pIdx < gameState.platforms.length; pIdx++) {
+        var pl = gameState.platforms[pIdx];
+        if (pl.x + pl.w < cam - 40 || pl.x > cam + 840) continue;
+        if (pl.isGround) {
+          ctx.fillStyle = st.groundDirt;
+          ctx.fillRect(pl.x, pl.y + 12, pl.w, pl.h - 12);
+          ctx.fillStyle = st.groundTop;
+          ctx.fillRect(pl.x, pl.y, pl.w, 12);
+        } else {
+          ctx.fillStyle = '#735034';
+          ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
+          ctx.fillStyle = st.groundTop;
+          ctx.fillRect(pl.x, pl.y, pl.w, 6);
+        }
+      }
+
+      for (var pr = 0; pr < gameState.props.length; pr++) {
+        var prop = gameState.props[pr];
+        if (!prop.active) continue;
+        if (prop.kind === 'stake') {
+          ctx.fillStyle = '#e8e0d2';
+          ctx.fillRect(prop.x + 6, prop.y, 16, prop.h);
+          ctx.fillStyle = '#b83230';
+          ctx.fillRect(prop.x + 8, prop.y + 8, 12, 16);
+          drawDynamicTextBox(ctx, '界碑', {
+            font: 'bold 11px "Noto Sans TC", sans-serif',
+            centerX: prop.x + 14,
+            topY: prop.y - 24,
+            paddingX: 6,
+            paddingY: 3,
+            lineHeight: 14,
+            borderColor: '#ff8787',
+            worldSpace: true
+          });
+        } else if (prop.kind === 'taboo_flag') {
+          ctx.fillStyle = '#f2e8cf';
+          ctx.fillRect(prop.x + 10, prop.y, 6, prop.h);
+          for (var stripe = 0; stripe < 6; stripe++) {
+            ctx.fillStyle = stripe % 2 === 0 ? '#c9332b' : '#ffffff';
+            ctx.fillRect(prop.x + 16, prop.y + 6 + stripe * 14, 24, 14);
+          }
+          drawDynamicTextBox(ctx, '紅白大祭高旗(禁忌)', {
+            font: 'bold 11px "Noto Sans TC", sans-serif',
+            centerX: prop.x + 18,
+            topY: prop.y - 26,
+            paddingX: 6,
+            paddingY: 3,
+            lineHeight: 14,
+            borderColor: '#ff6b6b',
+            worldSpace: true
+          });
+        } else if (prop.kind === 'lin_ashui') {
+          ctx.fillStyle = '#3b4f6b';
+          ctx.fillRect(prop.x + 4, prop.y + 14, 24, 36);
+          ctx.fillStyle = '#dfb591';
+          ctx.fillRect(prop.x + 8, prop.y, 16, 14);
+          ctx.fillStyle = '#1a1a1a';
+          ctx.fillRect(prop.x + 6, prop.y - 4, 20, 5);
+          if (!prop.exposed) {
+            drawDynamicTextBox(ctx, '林阿水（點攻擊揭穿）', {
+              font: 'bold 11px "Noto Sans TC", sans-serif',
+              centerX: prop.x + 16,
+              topY: prop.y - 26,
+              paddingX: 6,
+              paddingY: 3,
+              lineHeight: 14,
+              borderColor: '#ffd43b',
+              worldSpace: true
+            });
+          }
+        } else if (prop.kind === 'tarao') {
+          ctx.fillStyle = '#a8322d';
+          ctx.fillRect(prop.x + 4, prop.y + 14, 24, 36);
+          ctx.fillStyle = '#d99e73';
+          ctx.fillRect(prop.x + 8, prop.y, 16, 14);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(prop.x + 6, prop.y + 2, 20, 4);
+          drawDynamicTextBox(ctx, '太祿頭目', {
+            font: 'bold 11px "Noto Sans TC", sans-serif',
+            centerX: prop.x + 16,
+            topY: prop.y - 24,
+            paddingX: 6,
+            paddingY: 3,
+            lineHeight: 14,
+            borderColor: '#51cf66',
+            worldSpace: true
+          });
+        } else if (prop.kind === 'pole') {
+          ctx.fillStyle = prop.cut ? '#5c4028' : '#6e4c30';
+          ctx.fillRect(prop.x + 7, prop.cut ? prop.y + 85 : prop.y, 10, prop.cut ? 55 : prop.h);
+          if (!prop.cut) {
+            ctx.strokeStyle = '#1f2421';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(prop.x + 12, prop.y + 10);
+            ctx.lineTo(prop.x + 190, prop.y + 18);
+            ctx.stroke();
+            drawDynamicTextBox(ctx, '電線桿（砍斷）', {
+              font: 'bold 11px "Noto Sans TC", sans-serif',
+              centerX: prop.x + 12,
+              topY: prop.y - 24,
+              paddingX: 6,
+              paddingY: 3,
+              lineHeight: 14,
+              borderColor: '#74c0fc',
+              worldSpace: true
+            });
+          }
+        } else if (prop.kind === 'resin_barrel') {
+          ctx.fillStyle = '#8f5822';
+          ctx.fillRect(prop.x, prop.y, prop.w, prop.h);
+          ctx.fillStyle = '#332924';
+          ctx.fillRect(prop.x, prop.y + 8, prop.w, 4);
+          ctx.fillRect(prop.x, prop.y + 30, prop.w, 4);
+          drawDynamicTextBox(ctx, '松脂桶', {
+            font: 'bold 11px "Noto Sans TC", sans-serif',
+            centerX: prop.x + 16,
+            topY: prop.y - 24,
+            paddingX: 6,
+            paddingY: 3,
+            lineHeight: 14,
+            borderColor: '#ced4da',
+            worldSpace: true
+          });
+        } else if (prop.kind === 'town_gate' && !prop.broken) {
+          ctx.fillStyle = '#5c4028';
+          ctx.fillRect(prop.x, prop.y, prop.w, prop.h);
+          ctx.fillStyle = '#f2d4a7';
+          ctx.fillRect(prop.x + 8, prop.y + 16, 30, 14);
+          drawDynamicTextBox(ctx, '南庄街區防線（擊破）', {
+            font: 'bold 11px "Noto Sans TC", sans-serif',
+            centerX: prop.x + 23,
+            topY: prop.y - 24,
+            paddingX: 6,
+            paddingY: 3,
+            lineHeight: 14,
+            borderColor: '#ffa94d',
+            worldSpace: true
+          });
+        } else if (prop.kind === 'ambush_tent') {
+          ctx.fillStyle = '#e8e0d2';
+          ctx.beginPath();
+          ctx.moveTo(prop.x, prop.y + prop.h);
+          ctx.lineTo(prop.x + prop.w / 2, prop.y);
+          ctx.lineTo(prop.x + prop.w, prop.y + prop.h);
+          ctx.closePath();
+          ctx.fill();
+          drawDynamicTextBox(ctx, '番婆石歸順式場', {
+            font: 'bold 11px "Noto Sans TC", sans-serif',
+            centerX: prop.x + prop.w / 2,
+            topY: prop.y - 24,
+            paddingX: 6,
+            paddingY: 3,
+            lineHeight: 14,
+            borderColor: '#ffa94d',
+            worldSpace: true
+          });
+        } else if (prop.kind === 'phase_marker') {
+          ctx.fillStyle = '#5c4028';
+          ctx.fillRect(prop.x + 14, prop.y + 30, 8, 70);
+          ctx.fillStyle = '#d98a5b';
+          ctx.fillRect(prop.x, prop.y + 30, 36, 20);
+          drawDynamicTextBox(ctx, '石壁下・紅毛館方向 →', {
+            font: 'bold 11px "Noto Sans TC", sans-serif',
+            centerX: prop.x + 18,
+            topY: prop.y + 2,
+            paddingX: 8,
+            paddingY: 3,
+            lineHeight: 14,
+            borderColor: '#ffa94d',
+            worldSpace: true
+          });
+        } else if (prop.kind === 'bogong_shrine') {
+          ctx.fillStyle = '#868e96';
+          ctx.fillRect(prop.x + 6, prop.y + 20, prop.w - 12, prop.h - 20);
+          ctx.fillStyle = '#495057';
+          ctx.fillRect(prop.x, prop.y + 10, prop.w, 12);
+          ctx.fillStyle = '#c9332b';
+          ctx.fillRect(prop.x + 18, prop.y + 34, 20, 36);
+          drawDynamicTextBox(ctx, '伯公廟山徑', {
+            font: 'bold 11px "Noto Sans TC", sans-serif',
+            centerX: prop.x + prop.w / 2,
+            topY: prop.y - 22,
+            paddingX: 6,
+            paddingY: 3,
+            lineHeight: 14,
+            borderColor: '#f2d4a7',
+            worldSpace: true
+          });
+        }
+      }
+
+      var fp = gameState.flagpole;
+      if (fp) {
+        ctx.fillStyle = fp.active ? '#f2ece1' : '#6c757d';
+        ctx.fillRect(fp.x, fp.y, 8, fp.h);
+        ctx.fillStyle = '#ffd43b';
+        ctx.fillRect(fp.x - 4, fp.y - 10, 16, 12);
+        if (fp.active) {
+          var flagDropY = gameState.mode === 'flagslide'
+            ? fp.y + 10 + Math.min(fp.h - 48, gameState.flagSlideProgress * 95)
+            : fp.y + 10;
+          ctx.fillStyle = st.tallFlag ? '#366948' : '#c9332b';
+          ctx.fillRect(fp.x + 8, flagDropY, 44, 28);
+          ctx.fillStyle = '#ffd43b';
+          ctx.fillRect(fp.x + 18, flagDropY + 8, 16, 12);
+          drawDynamicTextBox(ctx, st.tallFlag ? '向天湖・鹿場高旗終點' : '跳上旗桿過關', {
+            font: 'bold 12px "Noto Sans TC", sans-serif',
+            centerX: fp.x + 10,
+            topY: fp.y - 38,
+            paddingX: 8,
+            paddingY: 4,
+            lineHeight: 16,
+            borderColor: '#ffd43b',
+            worldSpace: true
+          });
+        } else {
+          drawDynamicTextBox(ctx, '先擊退南庄守備隊長！', {
+            font: 'bold 12px "Noto Sans TC", sans-serif',
+            centerX: fp.x + 10,
+            topY: fp.y - 38,
+            paddingX: 8,
+            paddingY: 4,
+            lineHeight: 16,
+            borderColor: '#ffa94d',
+            worldSpace: true
+          });
+        }
+      }
+
+      var bob = Math.sin(gameState.stageTime * 5) * 3;
+      for (var it = 0; it < gameState.items.length; it++) {
+        if (!gameState.items[it].collected) {
+          drawPowerUpSprite(ctx, gameState.items[it], bob);
+        }
+      }
+
+      for (var eIdx = 0; eIdx < gameState.enemies.length; eIdx++) {
+        if (gameState.enemies[eIdx].alive) {
+          drawEnemySprite(ctx, gameState.enemies[eIdx]);
+        }
+      }
+
+      if (gameState.riAkai) {
+        var r = gameState.riAkai;
+        ctx.save();
+        if (r.invulnTimer > 0 && Math.floor(r.invulnTimer * 18) % 2 === 0) ctx.globalAlpha = 0.5;
+        ctx.fillStyle = '#2d4034';
+        ctx.fillRect(r.x + 4, r.y + 14, 20, 32);
+        ctx.fillStyle = '#d99e73';
+        ctx.fillRect(r.x + 6, r.y, 16, 14);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(r.x + 18, r.y + 18, 7, 10);
+        ctx.fillStyle = '#c9332b';
+        ctx.fillRect(r.x + 5, r.y + 2, 18, 4);
+        ctx.restore();
+      }
+
+      var p = gameState.player;
+      if (p) {
+        if (gameState.hero === 'watan') {
+          drawWatan(ctx, p.x, p.y, p.w, p.h, p.facing, p.walkFrame, p.giantTimer > 0, p.attackTimer > 0, p.starTimer, p.invulnTimer);
+        } else {
+          drawSiwa(ctx, p.x, p.y, p.w, p.h, p.facing, p.walkFrame, p.giantTimer > 0, p.attackTimer > 0, p.starTimer, p.invulnTimer);
+        }
+      }
+
+      for (var pj = 0; pj < gameState.projectiles.length; pj++) {
+        var prj = gameState.projectiles[pj];
+        if (prj.kind === 'fire') {
+          ctx.fillStyle = '#ff6b35';
+          ctx.fillRect(prj.x, prj.y, prj.w, prj.h);
+          ctx.fillStyle = '#ffd43b';
+          ctx.fillRect(prj.x + 4, prj.y + 4, prj.w - 8, prj.h - 8);
+        } else if (prj.kind === 'pactstone') {
+          ctx.fillStyle = '#868e96';
+          ctx.fillRect(prj.x, prj.y, prj.w, prj.h);
+          ctx.fillStyle = '#c9332b';
+          ctx.fillRect(prj.x + 4, prj.y + 6, prj.w - 8, 4);
+        } else if (prj.kind === 'cannon') {
+          ctx.fillStyle = '#212529';
+          ctx.fillRect(prj.x, prj.y, prj.w, prj.h);
+          ctx.fillStyle = '#ff6b35';
+          ctx.fillRect(prj.x + 2, prj.y + 2, 6, 6);
+        } else {
+          ctx.fillStyle = '#ffd43b';
+          ctx.fillRect(prj.x, prj.y, prj.w, prj.h);
+        }
+      }
+
+      for (var pt = 0; pt < gameState.particles.length; pt++) {
+        var par = gameState.particles[pt];
+        ctx.fillStyle = par.color;
+        ctx.fillRect(par.x, par.y, par.size, par.size);
+      }
+
+      ctx.restore();
+
+      if (gameState.smokeTimer > 0) {
+        ctx.fillStyle = 'rgba(220, 226, 224, 0.34)';
+        ctx.fillRect(0, 0, 800, 450);
+      }
+
+      if (p && gameState.mode !== 'title') {
+        var hearts = '';
+        for (var h = 0; h < p.maxHp; h++) {
+          hearts += h < p.hp ? '♥' : '♡';
+        }
+        var heroLabel = (gameState.hero === 'watan' ? '瓦旦' : '絲娃') + ' ' + hearts + '  分數 ' + gameState.score;
+        drawDynamicTextBox(ctx, heroLabel, {
+          font: 'bold 13px "Noto Sans TC", sans-serif',
+          centerX: 120,
+          topY: 10,
+          paddingX: 12,
+          paddingY: 6,
+          lineHeight: 18,
+          align: 'left',
+          borderColor: gameState.hero === 'watan' ? '#ff8787' : '#ffd43b'
+        });
+
+        var rightHud = '盟約氣槽 ' + Math.floor(p.comboCharge) + '%';
+        if (p.fireAmmo > 0) rightHud += ' ｜ 火種:' + p.fireAmmo;
+        if (p.pactAmmo > 0) rightHud += ' ｜ 盟約石:' + p.pactAmmo;
+        if (gameState.riAkai) rightHud += ' ｜ 日阿拐:' + gameState.riAkai.hp + '♥ ｜ 限時:' + Math.ceil(gameState.escortTimer) + '秒';
+        if (gameState.boss && gameState.boss.alive) rightHud += ' ｜ 守備隊長HP:' + gameState.boss.hp;
+
+        drawDynamicTextBox(ctx, rightHud, {
+          font: 'bold 13px "Noto Sans TC", sans-serif',
+          centerX: 675,
+          topY: 10,
+          paddingX: 12,
+          paddingY: 6,
+          lineHeight: 18,
+          maxWidth: 520,
+          borderColor: p.comboCharge >= 100 ? '#74c0fc' : '#f2d4a7'
+        });
+
+        if (p.comboCharge >= 100 && gameState.mode === 'playing') {
+          drawDynamicTextBox(ctx, '⚡ 合體技就緒！按 E 鍵（或觸控上滑）召喚「雷女娃恩」！', {
+            font: 'bold 13px "Noto Sans TC", sans-serif',
+            centerX: 400,
+            topY: 46,
+            paddingX: 12,
+            paddingY: 5,
+            lineHeight: 18,
+            borderColor: '#74c0fc'
+          });
+        }
+      }
+
+      if (gameState.bannerTimer > 0 && gameState.bannerText && gameState.mode === 'playing') {
+        drawDynamicTextBox(ctx, gameState.bannerText, {
+          font: 'bold 14px "Noto Sans TC", sans-serif',
+          centerX: 400,
+          topY: gameState.player && gameState.player.comboCharge >= 100 ? 84 : 52,
+          paddingX: 16,
+          paddingY: 8,
+          lineHeight: 20,
+          maxWidth: 720,
+          borderColor: gameState.bannerBorder
+        });
+      }
+
+      if (gameState.mode === 'title') {
+        ctx.fillStyle = 'rgba(24, 30, 26, 0.68)';
+        ctx.fillRect(0, 0, 800, 450);
+        drawWatan(ctx, 290, 342, 28, 44, 1, 0, true, false, 0, 0);
+        drawSiwa(ctx, 482, 342, 28, 44, -1, 0, true, false, 0, 0);
+        drawDynamicTextBox(ctx, '守護山林：南庄 1902 街機大冒險', {
+          font: '900 24px "Noto Sans TC", sans-serif',
+          centerX: 400,
+          topY: 82,
+          paddingX: 24,
+          paddingY: 14,
+          lineHeight: 32,
+          borderColor: '#ffd43b'
+        });
+        drawDynamicTextBox(ctx, '1902 年南庄事件・五關依序冒險\n與賽夏少女「絲娃」、泰雅獵人「瓦旦」一起守護祖靈山林！', {
+          font: 'bold 15px "Noto Sans TC", sans-serif',
+          centerX: 400,
+          topY: 164,
+          paddingX: 20,
+          paddingY: 12,
+          lineHeight: 24,
+          borderColor: '#f2d4a7'
+        });
+        drawDynamicTextBox(ctx, '點擊畫面或按 Enter／空白鍵開始第 1 關', {
+          font: 'bold 16px "Noto Sans TC", sans-serif',
+          centerX: 400,
+          topY: 368,
+          paddingX: 20,
+          paddingY: 10,
+          lineHeight: 22,
+          bgColor: '#366948',
+          borderColor: '#d8efe0'
+        });
+      } else if (gameState.mode === 'skit') {
+        ctx.fillStyle = 'rgba(24, 30, 26, 0.72)';
+        ctx.fillRect(0, 0, 800, 450);
+        var line = st.skit[gameState.skitIndex];
+        drawDynamicTextBox(ctx, st.name + '\n關前小劇場（' + (gameState.skitIndex + 1) + ' / ' + st.skit.length + '）', {
+          font: 'bold 16px "Noto Sans TC", sans-serif',
+          centerX: 400,
+          topY: 64,
+          paddingX: 20,
+          paddingY: 10,
+          lineHeight: 24,
+          borderColor: '#ffd43b'
+        });
+        if (line) {
+          drawDynamicTextBox(ctx, '【' + line.speaker + '｜' + line.role + '】\n' + line.text, {
+            font: 'bold 16px "Noto Sans TC", sans-serif',
+            centerX: 400,
+            topY: 165,
+            paddingX: 22,
+            paddingY: 16,
+            lineHeight: 26,
+            maxWidth: 680,
+            align: 'left',
+            borderColor: '#d8efe0'
+          });
+        }
+        drawDynamicTextBox(ctx, gameState.skitIndex < st.skit.length - 1 ? '點擊畫面或按空白鍵看下一句' : '點擊畫面或按空白鍵出發闖關！', {
+          font: 'bold 14px "Noto Sans TC", sans-serif',
+          centerX: 400,
+          topY: 356,
+          paddingX: 18,
+          paddingY: 9,
+          lineHeight: 20,
+          bgColor: '#366948',
+          borderColor: '#d8efe0'
+        });
+      } else if (gameState.mode === 'stageclear') {
+        ctx.fillStyle = 'rgba(24, 30, 26, 0.76)';
+        ctx.fillRect(0, 0, 800, 450);
+        drawDynamicTextBox(ctx, '★ ' + st.name + ' 過關！ ★', {
+          font: '900 22px "Noto Sans TC", sans-serif',
+          centerX: 400,
+          topY: 64,
+          paddingX: 24,
+          paddingY: 12,
+          lineHeight: 28,
+          borderColor: '#ffd43b'
+        });
+        drawDynamicTextBox(ctx, '【歷史小百科】\n' + st.historyFact, {
+          font: 'bold 15px "Noto Sans TC", sans-serif',
+          centerX: 400,
+          topY: 152,
+          paddingX: 22,
+          paddingY: 16,
+          lineHeight: 25,
+          maxWidth: 680,
+          align: 'left',
+          borderColor: '#f2d4a7'
+        });
+        drawDynamicTextBox(ctx, gameState.stageIndex < STAGES.length - 1 ? '點擊畫面或按 Enter 前往第 ' + (gameState.stageIndex + 2) + ' 關' : '點擊畫面或按 Enter 進入「記憶大考驗」！', {
+          font: 'bold 15px "Noto Sans TC", sans-serif',
+          centerX: 400,
+          topY: 360,
+          paddingX: 20,
+          paddingY: 10,
+          lineHeight: 22,
+          bgColor: '#366948',
+          borderColor: '#d8efe0'
+        });
+      } else if (gameState.mode === 'gameover') {
+        ctx.fillStyle = 'rgba(40, 18, 18, 0.78)';
+        ctx.fillRect(0, 0, 800, 450);
+        drawDynamicTextBox(ctx, '元氣耗盡，暫時撤退休息一下！\n點擊畫面或按 Enter 重新挑戰「' + st.name + '」', {
+          font: 'bold 17px "Noto Sans TC", sans-serif',
+          centerX: 400,
+          topY: 175,
+          paddingX: 24,
+          paddingY: 16,
+          lineHeight: 28,
+          borderColor: '#ff8787'
+        });
+      } else if (gameState.mode === 'paused') {
+        ctx.fillStyle = 'rgba(24, 30, 26, 0.65)';
+        ctx.fillRect(0, 0, 800, 450);
+        drawDynamicTextBox(ctx, '遊戲暫停中（點擊畫面或按「暫停」按鈕繼續）', {
+          font: 'bold 16px "Noto Sans TC", sans-serif',
+          centerX: 400,
+          topY: 196,
+          paddingX: 22,
+          paddingY: 14,
+          lineHeight: 24,
+          borderColor: '#ffd43b'
+        });
+      } else if (gameState.mode === 'victory') {
+        ctx.fillStyle = 'rgba(24, 42, 30, 0.80)';
+        ctx.fillRect(0, 0, 800, 450);
+        drawDynamicTextBox(ctx, '恭喜全破 5 大關卡！總分：' + gameState.score + ' 分\n請往下滑完成「南庄 1902 記憶大考驗」！', {
+          font: '900 18px "Noto Sans TC", sans-serif',
+          centerX: 400,
+          topY: 170,
+          paddingX: 24,
+          paddingY: 16,
+          lineHeight: 30,
+          borderColor: '#ffd43b'
+        });
+      }
+    }
+
+    // =========================================================================
+    // 12. FLOW CONTROL FUNCTIONS (HOISTED FOR INLINE HTML HANDLERS)
+    // =========================================================================
+    function startAdventure() {
+      SoundFX.ensureCtx();
+      SoundFX.startBGM();
+      gameState.score = 0;
+      var qSec = document.getElementById('quiz-section');
+      if (qSec) qSec.classList.remove('is-visible');
+      loadStage(0);
+      gameState.mode = 'skit';
+      updateHudDOM();
+    }
+
+    function advanceSkit() {
+      var st = STAGES[gameState.stageIndex];
+      SoundFX.playSwitch();
+      if (gameState.skitIndex < st.skit.length - 1) {
+        gameState.skitIndex++;
+      } else {
+        gameState.mode = 'playing';
+        showBanner(st.name + '：' + st.subtitle, 3.5, '#d8efe0');
+      }
+    }
+
+    function completeCurrentStage() {
+      if (gameState.score > savedAppState.bestScore) {
+        savedAppState.bestScore = gameState.score;
+        updateBestBadge();
+        persistAppState();
+      }
+      gameState.mode = 'stageclear';
+    }
+
+    function proceedAfterStageClear() {
+      if (gameState.stageIndex < STAGES.length - 1) {
+        loadStage(gameState.stageIndex + 1);
+        gameState.mode = 'skit';
+        updateHudDOM();
+      } else {
+        gameState.mode = 'victory';
+        savedAppState.clears += 1;
+        if (gameState.score > savedAppState.bestScore) {
+          savedAppState.bestScore = gameState.score;
+          updateBestBadge();
+        }
+        persistAppState();
+        updateHudDOM();
+        startMemoryQuiz(false);
+      }
+    }
+
+    function retryCurrentStage() {
+      loadStage(gameState.stageIndex);
+      gameState.mode = 'playing';
+      showBanner('重新挑戰 ' + STAGES[gameState.stageIndex].name + '！加油！', 2.5, '#ffd43b');
+    }
+
+    window.toggleHeroFromToolbar = function() {
+      switchHero();
+      focusGameCanvas();
+    };
+
+    window.toggleSound = function() {
+      SoundFX.muted = !SoundFX.muted;
+      var btn = document.getElementById('btn-sound-toggle');
+      if (btn) btn.textContent = SoundFX.muted ? '音效：關閉' : '音效：開啟';
+      focusGameCanvas();
+    };
+
+    window.togglePause = function() {
+      var btn = document.getElementById('btn-pause-toggle');
+      if (gameState.mode === 'playing') {
+        gameState.mode = 'paused';
+        if (btn) btn.textContent = '繼續';
+      } else if (gameState.mode === 'paused') {
+        gameState.mode = 'playing';
+        if (btn) btn.textContent = '暫停';
+      }
+      focusGameCanvas();
+    };
+
+    window.handleRestartButton = function(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = '再點一次確認重玩';
+        setTimeout(function() {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = '重玩本關';
+          }
+        }, 3000);
+        focusGameCanvas();
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = '重玩本關';
+      retryCurrentStage();
+      focusGameCanvas();
+    };
+
+    function updateFullscreenButtonLabel() {
+      var shell = document.getElementById('canvas-shell');
+      var btn = document.getElementById('btn-fullscreen-toggle');
+      var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || (shell && shell.classList.contains('is-pseudo-fullscreen')));
+      if (btn) btn.textContent = isFs ? '退出全螢幕' : '全螢幕';
+    }
+
+    window.toggleFullscreen = function() {
+      var shell = document.getElementById('canvas-shell');
+      if (!shell) return;
+
+      var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl) {
+        var exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exitFn) exitFn.call(document);
+        focusGameCanvas();
+        return;
+      }
+
+      if (shell.classList.contains('is-pseudo-fullscreen')) {
+        shell.classList.remove('is-pseudo-fullscreen');
+        updateFullscreenButtonLabel();
+        focusGameCanvas();
+        return;
+      }
+
+      var reqFn = shell.requestFullscreen || shell.webkitRequestFullscreen;
+      if (reqFn) {
+        try {
+          var result = reqFn.call(shell);
+          if (result && typeof result.catch === 'function') {
+            result.catch(function() {
+              shell.classList.add('is-pseudo-fullscreen');
+              updateFullscreenButtonLabel();
+            });
+          }
+        } catch (err) {
+          shell.classList.add('is-pseudo-fullscreen');
+          updateFullscreenButtonLabel();
+        }
+      } else {
+        shell.classList.add('is-pseudo-fullscreen');
+        updateFullscreenButtonLabel();
+      }
+      focusGameCanvas();
+    };
+
+    document.addEventListener('fullscreenchange', function() {
+      updateFullscreenButtonLabel();
+      focusGameCanvas();
+    });
+    document.addEventListener('webkitfullscreenchange', function() {
+      updateFullscreenButtonLabel();
+      focusGameCanvas();
+    });
+
+    window.restartFullAdventure = function() {
+      startAdventure();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      focusGameCanvas();
+    };
+
+    // =========================================================================
+    // 13. RANDOMIZED HISTORICAL MEMORY QUIZ ENGINE
+    // =========================================================================
+    var quizState = {
+      questions: [],
+      currentIndex: 0,
+      correctCount: 0,
+      answered: false
+    };
+
+    function shuffleArray(arr) {
+      var copy = arr.slice();
+      for (var i = copy.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    window.startMemoryQuiz = function(scrollToQuiz) {
+      var qSec = document.getElementById('quiz-section');
+      var qBox = document.getElementById('quiz-question-box');
+      var qSum = document.getElementById('quiz-result-summary');
+      if (!qSec || !qBox || !qSum) return;
+
+      qSec.classList.add('is-visible');
+      qBox.style.display = 'flex';
+      qSum.classList.remove('is-visible');
+
+      var freshPool = QUIZ_BANK.filter(function(q) {
+        return savedAppState.askedQuizIds.indexOf(q.id) === -1;
+      });
+      if (freshPool.length < 6) {
+        savedAppState.askedQuizIds = [];
+        freshPool = QUIZ_BANK.slice();
+      }
+      var picked = shuffleArray(freshPool).slice(0, 6);
+      for (var k = 0; k < picked.length; k++) {
+        savedAppState.askedQuizIds.push(picked[k].id);
+      }
+      persistAppState();
+
+      quizState.questions = picked.map(function(q) {
+        var indexed = q.options.map(function(txt, idx) {
+          return { text: txt, isCorrect: idx === q.answer };
+        });
+        return {
+          topic: q.topic,
+          question: q.question,
+          explanation: q.explanation,
+          options: shuffleArray(indexed)
+        };
+      });
+      quizState.currentIndex = 0;
+      quizState.correctCount = 0;
+      quizState.answered = false;
+
+      renderQuizQuestion();
+      if (scrollToQuiz !== false) {
+        qSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+
+    function renderQuizQuestion() {
+      var q = quizState.questions[quizState.currentIndex];
+      var badge = document.getElementById('quiz-progress-badge');
+      var topicEl = document.getElementById('quiz-topic-tag');
+      var qText = document.getElementById('quiz-question-text');
+      var grid = document.getElementById('quiz-options-grid');
+      var fb = document.getElementById('quiz-feedback');
+
+      if (!q || !badge || !topicEl || !qText || !grid || !fb) return;
+
+      badge.textContent = '第 ' + (quizState.currentIndex + 1) + ' / ' + quizState.questions.length + ' 題';
+      topicEl.textContent = '歷史考點：' + q.topic;
+      qText.textContent = q.question;
+      fb.classList.remove('is-visible');
+      quizState.answered = false;
+      grid.innerHTML = '';
+
+      for (var i = 0; i < q.options.length; i++) {
+        (function(optIdx) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quiz-option-btn';
+          btn.textContent = q.options[optIdx].text;
+          btn.onclick = function() {
+            selectQuizOption(optIdx);
+          };
+          grid.appendChild(btn);
+        })(i);
+      }
+    }
+
+    function selectQuizOption(optIdx) {
+      if (quizState.answered) return;
+      quizState.answered = true;
+      var q = quizState.questions[quizState.currentIndex];
+      var buttons = document.querySelectorAll('#quiz-options-grid .quiz-option-btn');
+      var isRight = q.options[optIdx].isCorrect;
+
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].disabled = true;
+        if (q.options[i].isCorrect) {
+          buttons[i].classList.add('is-correct');
+        } else if (i === optIdx && !isRight) {
+          buttons[i].classList.add('is-wrong');
+        }
+      }
+
+      var fb = document.getElementById('quiz-feedback');
+      var fbTitle = document.getElementById('quiz-feedback-title');
+      var fbDesc = document.getElementById('quiz-feedback-desc');
+      var nextBtn = document.getElementById('quiz-next-btn');
+
+      if (isRight) {
+        quizState.correctCount++;
+        SoundFX.playPowerup();
+        if (fbTitle) fbTitle.textContent = '答對了！山林歷史小博士就是你！';
+      } else {
+        SoundFX.playHurt();
+        if (fbTitle) fbTitle.textContent = '差一點點，一起看看歷史真相吧：';
+      }
+      if (fbDesc) fbDesc.textContent = q.explanation;
+      if (nextBtn) {
+        nextBtn.textContent = quizState.currentIndex < quizState.questions.length - 1 ? '下一題' : '查看測驗成績';
+      }
+      if (fb) fb.classList.add('is-visible');
+    }
+
+    window.nextQuizQuestion = function() {
+      if (quizState.currentIndex < quizState.questions.length - 1) {
+        quizState.currentIndex++;
+        renderQuizQuestion();
+      } else {
+        var qBox = document.getElementById('quiz-question-box');
+        var qSum = document.getElementById('quiz-result-summary');
+        var heading = document.getElementById('quiz-final-heading');
+        var desc = document.getElementById('quiz-final-desc');
+        if (qBox) qBox.style.display = 'none';
+        if (qSum) qSum.classList.add('is-visible');
+
+        var total = quizState.questions.length;
+        var scorePct = Math.round((quizState.correctCount / total) * 100);
+        if (scorePct > savedAppState.quizBest) {
+          savedAppState.quizBest = scorePct;
+          persistAppState();
+        }
+        SoundFX.playFinalVictory();
+        if (heading) {
+          heading.textContent = '記憶大考驗完成：答對 ' + quizState.correctCount + ' / ' + total + ' 題（' + scorePct + ' 分）';
+        }
+        if (desc) {
+          desc.textContent = scorePct >= 80
+            ? '太厲害了！你已經深刻記住 1902 年南庄事件中賽夏族與泰雅族守護傳統領域的真實故事！每次點擊「再測一次」都會從題庫隨機抽取新題目喔！'
+            : '表現很棒！點選「再測一次」會從豐富的南庄事件題庫中隨機抽取不同題目，再挑戰一次滿分吧！';
+        }
+      }
+    };
+
+    // =========================================================================
+    // 14. SINGLE ANIMATION LOOP OWNER & STARTUP
+    // =========================================================================
+    var animId = null;
+    var lastTs = 0;
+
+    function mainLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      var dt = Math.min(0.045, (ts - lastTs) / 1000);
+      lastTs = ts;
+      updateGame(dt);
+      renderGame();
+      animId = requestAnimationFrame(mainLoop);
+    }
+
+    window.onload = function() {
+      loadStage(0);
+      gameState.mode = 'title';
+      updateHudDOM();
+      initShimState();
+
+      if (animId) cancelAnimationFrame(animId);
+      animId = requestAnimationFrame(mainLoop);
+    };
+  })();
+  </script>
 </body>
 </html>
